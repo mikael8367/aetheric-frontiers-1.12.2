@@ -19,6 +19,8 @@ import com.aethericfrontiers.common.registry.ModRecipes;
 import com.aethericfrontiers.common.registry.ModRegistry;
 import com.aethericfrontiers.common.registry.MagicRecipes;
 import com.aethericfrontiers.tile.TileEntityEnergyCable;
+import com.aethericfrontiers.tile.TileEntityItemPipe;
+import com.aethericfrontiers.tile.TileEntityFluidPipe;
 import com.aethericfrontiers.tile.TileEntityGenerator;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.SidedProxy;
@@ -64,6 +66,8 @@ public class AethericFrontiers {
         GameRegistry.registerWorldGenerator(new WorldGenAethericStructures(), 3);
         GameRegistry.registerTileEntity(TileEntityGenerator.class, MODID + ":generator");
         GameRegistry.registerTileEntity(TileEntityEnergyCable.class, MODID + ":energy_cable");
+        GameRegistry.registerTileEntity(TileEntityItemPipe.class, MODID + ":item_pipe");
+        GameRegistry.registerTileEntity(TileEntityFluidPipe.class, MODID + ":fluid_pipe");
         proxy.registerMagicRenderers();
         logger.info("{} {} pre-initialized for Minecraft 1.12.2 / Forge 14.23.5.2860", NAME, VERSION);
     }
@@ -76,6 +80,6 @@ public class AethericFrontiers {
         ModRecipes.register();
         MagicRecipes.register();
         NetworkRegistry.INSTANCE.registerGuiHandler(this, new ModGuiHandler());
-        logger.info("{} initialized: generators, Joules cable, FE machines, arcane energy and rituals are ready", NAME);
+        logger.info("{} initialized: generators, tiered Joules cables, item/fluid pipes, FE machines, arcane energy and rituals are ready", NAME);
     }
 }
