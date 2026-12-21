@@ -17,6 +17,9 @@ public final class ClientModelRegistry {
     @SubscribeEvent
     public static void registerModels(ModelRegistryEvent event) {
         if (ModBlocks.GENERATOR == null) return;
+        Item casingItem = Item.getItemFromBlock(ModBlocks.REACTOR_CASING);
+        if (casingItem != null) ModelLoader.setCustomModelResourceLocation(casingItem, 0,
+                new ModelResourceLocation(AethericFrontiers.MODID + ":reactor_casing", "inventory"));
         Item item = Item.getItemFromBlock(ModBlocks.GENERATOR);
         for (int meta = 0; meta < BlockGenerator.GeneratorType.values().length; meta++) {
             String name = BlockGenerator.GeneratorType.values()[meta].getName();

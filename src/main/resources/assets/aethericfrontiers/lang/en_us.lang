@@ -182,3 +182,4 @@ container.aethericfrontiers.sawmill=Electric Sawmill
 container.aethericfrontiers.induction_furnace=Induction Furnace
 container.aethericfrontiers.electric_pump=Electric Pump
 tile.aethericfrontiers.generator.nuclear_reactor.name=Nuclear Reactor
+tile.aethericfrontiers.reactor_casing.name=Reactor Casing
