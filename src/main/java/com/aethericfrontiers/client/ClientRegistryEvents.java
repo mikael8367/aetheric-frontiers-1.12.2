@@ -41,6 +41,12 @@ public final class ClientRegistryEvents {
         register(ModItems.URANIUM_INGOT);
         register(ModItems.SILVER_INGOT);
         register(ModItems.LEAD_INGOT);
+        register(ModItems.NICKEL_DUST);
+        register(ModItems.LITHIUM_DUST);
+        register(ModItems.PLATINUM_DUST);
+        register(ModItems.NICKEL_INGOT);
+        register(ModItems.LITHIUM_INGOT);
+        register(ModItems.PLATINUM_INGOT);
         registerBlock(ModBlocks.CONFLUX_CORE);
         registerBlock(ModBlocks.INDUSTRIAL_CRUSHER);
         registerBlock(ModBlocks.ARCANE_ALTAR);
