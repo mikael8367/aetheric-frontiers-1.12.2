@@ -1,6 +1,7 @@
 package com.aethericfrontiers.client;
 
 import com.aethericfrontiers.AethericFrontiers;
+import com.aethericfrontiers.common.block.IndustrialMachineType;
 import com.aethericfrontiers.block.BlockGenerator;
 import com.aethericfrontiers.block.ModBlocks;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
@@ -25,6 +26,12 @@ public final class ClientModelRegistry {
             String name = BlockGenerator.GeneratorType.values()[meta].getName();
             ModelLoader.setCustomModelResourceLocation(item, meta,
                     new ModelResourceLocation(AethericFrontiers.MODID + ":generator_" + name, "inventory"));
+        }
+        Item machineItem = Item.getItemFromBlock(
+                com.aethericfrontiers.common.registry.ModBlocks.INDUSTRIAL_MACHINE);
+        for (IndustrialMachineType type : IndustrialMachineType.values()) {
+            ModelLoader.setCustomModelResourceLocation(machineItem, type.getMetadata(),
+                    new ModelResourceLocation(AethericFrontiers.MODID + ":" + type.getName(), "inventory"));
         }
     }
 }
