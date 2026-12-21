@@ -104,6 +104,20 @@ public class TileEntityGenerator extends TileEntity implements ITickable,
     }
 
     public IItemHandler getInventory() { return inventory; }
+    public boolean isFuelGenerator() { return generatorType == GeneratorType.COAL.ordinal() || generatorType == GeneratorType.COMBUSTION.ordinal(); }
+    public int getGeneratorType() { return generatorType; }
+    public int getBurnTime() { return burnTime; }
+    public int getTotalBurnTime() { return totalBurnTime; }
+    public int getProductionRate() {
+        switch (generatorType) {
+            case 0: return OUTPUT[0];
+            case 1: return OUTPUT[1];
+            case 2: return OUTPUT[2];
+            case 3: return OUTPUT[3];
+            case 4: return OUTPUT[4];
+            default: return 0;
+        }
+    }
     public ItemStack removeFuelForDrop() {
         ItemStack stack = inventory.getStackInSlot(0).copy();
         inventory.setStackInSlot(0, ItemStack.EMPTY);

@@ -6,3 +6,4 @@ tile.aethericfrontiers.generator.hydro_generator.name=Hydroelectric Generator
 tile.aethericfrontiers.energy_cable.name=Energy Cable
 itemGroup.aethericfrontiers.technology=Technology
 itemGroup.aethericfrontiers.magic=Magic
+gui.aethericfrontiers.generator=Generator

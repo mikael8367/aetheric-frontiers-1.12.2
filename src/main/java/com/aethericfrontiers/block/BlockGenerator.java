@@ -3,6 +3,7 @@ package com.aethericfrontiers.block;
 import com.aethericfrontiers.AethericFrontiers;
 import com.aethericfrontiers.creative.ModCreativeTabs;
 import com.aethericfrontiers.tile.TileEntityGenerator;
+import net.minecraft.util.EnumHand;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyEnum;
@@ -48,15 +49,8 @@ public class BlockGenerator extends Block {
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
                                     EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
         if (!(world.getTileEntity(pos) instanceof TileEntityGenerator)) return false;
-        TileEntityGenerator generator = (TileEntityGenerator) world.getTileEntity(pos);
-        ItemStack held = player.getHeldItem(hand);
-        if (held.isEmpty()) return false;
-        if (world.isRemote) return true;
-        ItemStack one = held.copy();
-        one.setCount(1);
-        ItemStack remainder = generator.getInventory().insertItem(0, one, false);
-        if (!remainder.isEmpty()) return false;
-        if (!player.isCreative()) held.shrink(1);
+        if (!world.isRemote) player.openGui(AethericFrontiers.INSTANCE, AethericFrontiers.GUI_GENERATOR,
+                world, pos.getX(), pos.getY(), pos.getZ());
         return true;
     }
 

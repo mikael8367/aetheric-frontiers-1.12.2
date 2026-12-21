@@ -6,3 +6,4 @@ tile.aethericfrontiers.generator.hydro_generator.name=Gerador Hidrelétrico
 tile.aethericfrontiers.energy_cable.name=Cabo de Energia
 itemGroup.aethericfrontiers.technology=Tecnologia
 itemGroup.aethericfrontiers.magic=Magia
+gui.aethericfrontiers.generator=Gerador
