@@ -34,3 +34,4 @@ container.aethericfrontiers.fluid_extractor=Fluid Extractor
 container.aethericfrontiers.recycler=Industrial Recycler
 container.aethericfrontiers.automated_miner=Automated Miner
 container.aethericfrontiers.energy_bank=Energy Bank
+tile.aethericfrontiers.sawmill.name=Electric Sawmill\ntile.aethericfrontiers.induction_furnace.name=Induction Furnace\ntile.aethericfrontiers.electric_pump.name=Electric Pump\ncontainer.aethericfrontiers.sawmill=Electric Sawmill\ncontainer.aethericfrontiers.induction_furnace=Induction Furnace\ncontainer.aethericfrontiers.electric_pump=Electric Pump\n
