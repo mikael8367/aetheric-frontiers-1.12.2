@@ -20,6 +20,7 @@ import net.minecraftforge.items.ItemStackHandler;
 public class TileEntityGenerator extends TileEntity implements ITickable,
         IStrictEnergyAcceptor, IStrictEnergyOutputter, IStrictEnergyStorage {
     private static final double CAPACITY = 100000.0D;
+    private static final double MAX_OUTPUT_PER_TICK = 256.0D;
     private static final int[] OUTPUT = {8, 5, 20, 30, 6};
     private int generatorType;
     private double energy;
@@ -112,7 +113,7 @@ public class TileEntityGenerator extends TileEntity implements ITickable,
     @Override public boolean canOutputEnergy(EnumFacing side) { return side != null; }
     @Override public double pullEnergy(EnumFacing side, double amount, boolean simulate) {
         if (side == null || amount <= 0) return 0;
-        double extracted = Math.min(energy, amount);
+        double extracted = Math.min(energy, Math.min(amount, MAX_OUTPUT_PER_TICK));
         if (!simulate && extracted > 0) { energy -= extracted; markDirty(); }
         return extracted;
     }

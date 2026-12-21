@@ -2,6 +2,7 @@ package com.aethericfrontiers;
 
 import com.aethericfrontiers.block.ModBlocks;
 import com.aethericfrontiers.tile.TileEntityGenerator;
+import com.aethericfrontiers.tile.TileEntityEnergyCable;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
@@ -20,6 +21,7 @@ public class AethericFrontiers {
     public void preInit(FMLPreInitializationEvent event) {
         logger = event.getModLog();
         GameRegistry.registerTileEntity(TileEntityGenerator.class, MODID + ":generator");
+        GameRegistry.registerTileEntity(TileEntityEnergyCable.class, MODID + ":energy_cable");
         logger.info("{} starting; Mekanism Joules integration enabled.", NAME);
     }
 

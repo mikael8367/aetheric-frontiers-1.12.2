@@ -1,6 +1,7 @@
 package com.aethericfrontiers.block;
 
 import com.aethericfrontiers.AethericFrontiers;
+import com.aethericfrontiers.creative.ModCreativeTabs;
 import com.aethericfrontiers.tile.TileEntityGenerator;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -25,7 +26,7 @@ public class BlockGenerator extends Block {
         setUnlocalizedName(AethericFrontiers.MODID + ".generator");
         setHardness(3.0F);
         setResistance(10.0F);
-        setCreativeTab(net.minecraft.creativetab.CreativeTabs.REDSTONE);
+        setCreativeTab(ModCreativeTabs.TECHNOLOGY);
         setDefaultState(blockState.getBaseState().withProperty(TYPE, GeneratorType.WIND));
     }
 
