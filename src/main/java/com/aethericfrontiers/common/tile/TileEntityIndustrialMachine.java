@@ -6,6 +6,8 @@ import com.aethericfrontiers.common.registry.ModItems;
 import com.aethericfrontiers.common.registry.ModBlocks;
 import com.aethericfrontiers.common.block.OreType;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockCrops;
+import net.minecraft.item.ItemSeeds;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -66,6 +68,7 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
         switch (getMachineType()) {
             case ENERGY_BANK:
             case ELECTRIC_PUMP: return 0;
+            case CROP_HARVESTER: return 4;
             case ALLOY_SMELTER: return 3;
             default: return 2;
         }
@@ -102,6 +105,10 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
                 return index == 0 && getOreDust(stack, 1) != null;
             case ENERGIZED_SMELTER:
                 return index == 0 && getIngotFromDust(stack) != null;
+            case AUTO_PLANTER:
+                return index == 0 && stack.getItem() instanceof ItemSeeds;
+            case COMPOSTER:
+                return index == 0 && isCompostable(stack);
             default:
                 return false;
         }
@@ -129,6 +136,8 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
                 return index == 2;
             case AUTOMATED_MINER:
                 return index == 0 || index == 1;
+            case CROP_HARVESTER:
+                return index >= 0 && index < 4;
             default:
                 return false;
         }
@@ -155,6 +164,14 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
             updateMiner();
             return;
         }
+        if (type == IndustrialMachineType.AUTO_PLANTER) {
+            if (world.getTotalWorldTime() % 10L == 0L) updatePlanter();
+            return;
+        }
+        if (type == IndustrialMachineType.CROP_HARVESTER) {
+            if (world.getTotalWorldTime() % 20L == 0L) updateCropHarvester();
+            return;
+        }
 
         if (type == IndustrialMachineType.ORE_WASHER && !hasWaterForOreWasher()) return;
         ProcessingRecipe recipe = findRecipe(type, getStackInSlot(0), getStackInSlot(1));
@@ -178,6 +195,84 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
         } else if (world.getTotalWorldTime() % 20L == 0L) {
             markDirty();
         }
+    }
+
+    private void updatePlanter() {
+        ItemStack seeds = getStackInSlot(0);
+        if (seeds.isEmpty() || !(seeds.getItem() instanceof ItemSeeds) || energy.getEnergyStored() < 5) return;
+        ItemSeeds seedItem = (ItemSeeds) seeds.getItem();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                BlockPos soilPos = pos.add(dx, -1, dz);
+                BlockPos plantPos = soilPos.up();
+                if (!world.isBlockLoaded(plantPos) || !world.isBlockLoaded(soilPos)) continue;
+                if (world.getBlockState(soilPos).getBlock() != Blocks.FARMLAND
+                        || !world.isAirBlock(plantPos)) continue;
+                IBlockState plant = seedItem.getPlant(world, plantPos);
+                if (plant == null || plant.getBlock().isAir(plant, world, plantPos)) continue;
+                if (world.setBlockState(plantPos, plant, 3)) {
+                    seeds.shrink(1);
+                    energy.consume(5);
+                    markDirty();
+                    return;
+                }
+            }
+        }
+    }
+
+    private void updateCropHarvester() {
+        if (energy.getEnergyStored() < 20) return;
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                BlockPos cropPos = pos.add(dx, 0, dz);
+                if (!world.isBlockLoaded(cropPos)) continue;
+                IBlockState state = world.getBlockState(cropPos);
+                if (!(state.getBlock() instanceof BlockCrops)) continue;
+                BlockCrops crop = (BlockCrops) state.getBlock();
+                if (!crop.isMaxAge(state)) continue;
+                NonNullList<ItemStack> drops = NonNullList.create();
+                crop.getDrops(drops, world, cropPos, state, 0);
+                if (drops.isEmpty()) continue;
+                ItemStack[] output = buildFarmOutput(drops);
+                if (output == null) continue;
+                IBlockState replanted = state.withProperty(BlockCrops.AGE, 0);
+                if (!world.setBlockState(cropPos, replanted, 3)) continue;
+                for (int slot = 0; slot < 4; slot++) inventory.set(slot, output[slot]);
+                energy.consume(20);
+                markDirty();
+                return;
+            }
+        }
+    }
+
+    private ItemStack[] buildFarmOutput(List<ItemStack> drops) {
+        ItemStack[] result = new ItemStack[4];
+        for (int slot = 0; slot < 4; slot++) result[slot] = getStackInSlot(slot).copy();
+        for (ItemStack drop : drops) {
+            if (drop.isEmpty()) continue;
+            ItemStack pending = drop.copy();
+            for (int slot = 0; slot < result.length && !pending.isEmpty(); slot++) {
+                ItemStack current = result[slot];
+                if (current.isEmpty()) {
+                    int amount = Math.min(pending.getCount(), Math.min(getInventoryStackLimit(), pending.getMaxStackSize()));
+                    ItemStack placed = pending.copy(); placed.setCount(amount); result[slot] = placed; pending.shrink(amount);
+                } else if (ItemStack.areItemsEqual(current, pending) && ItemStack.areItemStackTagsEqual(current, pending)) {
+                    int room = Math.min(getInventoryStackLimit(), current.getMaxStackSize()) - current.getCount();
+                    int amount = Math.min(Math.max(0, room), pending.getCount());
+                    if (amount > 0) { current.grow(amount); pending.shrink(amount); }
+                }
+            }
+            if (!pending.isEmpty()) return null;
+        }
+        return result;
+    }
+
+    private static boolean isCompostable(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        Item item = stack.getItem();
+        return item == Items.WHEAT || item == Items.WHEAT_SEEDS || item == Items.CARROT
+                || item == Items.POTATO || item == Items.BEETROOT || item == Items.BEETROOT_SEEDS
+                || item == Items.PUMPKIN_SEEDS || item == Items.MELON_SEEDS || item == Items.APPLE;
     }
 
     private void updatePump() {
@@ -347,6 +442,10 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
             case ORE_WASHER:
                 ItemStack washedDust = getOreDust(first, 3);
                 if (washedDust != null) return new ProcessingRecipe(1, 0, 1, washedDust, 14, 100);
+                break;
+            case COMPOSTER:
+                if (isCompostable(first) && first.getCount() >= 4)
+                    return new ProcessingRecipe(4, 0, 1, new ItemStack(Items.DYE, 2, 15), 4, 80);
                 break;
             case ENERGIZED_SMELTER:
                 ItemStack ingot = getIngotFromDust(first);
