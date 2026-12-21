@@ -46,7 +46,7 @@ public final class WorldGenAethericStructures implements IWorldGenerator {
                 else if (!wall) world.setBlockToAir(p);
             }
             if (Math.abs(dx)<=2 && Math.abs(dz)<=2) {
-                world.setBlockState(base.up(6).add(dx,0,dz), Blocks.OAK_PLANKS.getDefaultState(), 2);
+                world.setBlockState(base.up(6).add(dx,0,dz), Blocks.PLANKS.getStateFromMeta(0), 2);
             }
         }
         world.setBlockState(base.up(1).add(0,0,0), Blocks.LADDER.getDefaultState()
@@ -115,7 +115,7 @@ public final class WorldGenAethericStructures implements IWorldGenerator {
 
     private boolean isNaturalGround(Block block) {
         return block==Blocks.GRASS||block==Blocks.DIRT||block==Blocks.STONE
-                ||block==Blocks.SAND||block==Blocks.RED_SAND||block==Blocks.SANDSTONE
+                ||block==Blocks.SAND||block==Blocks.SANDSTONE
                 ||block==Blocks.HARDENED_CLAY||block==Blocks.GRAVEL;
     }
 }
