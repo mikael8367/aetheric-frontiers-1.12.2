@@ -1,13 +1,13 @@
 {
   "variants": {
     "tier=basic": {
-      "model": "aethericfrontiers:fluid_tank_basic"
+      "model": "aethericfrontiers:block/fluid_tank_basic"
     },
     "tier=advanced": {
-      "model": "aethericfrontiers:fluid_tank_advanced"
+      "model": "aethericfrontiers:block/fluid_tank_advanced"
     },
     "tier=industrial": {
-      "model": "aethericfrontiers:fluid_tank_industrial"
+      "model": "aethericfrontiers:block/fluid_tank_industrial"
     }
   }
 }

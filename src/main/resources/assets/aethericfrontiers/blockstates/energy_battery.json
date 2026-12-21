@@ -1,13 +1,13 @@
 {
   "variants": {
     "tier=basic": {
-      "model": "aethericfrontiers:energy_battery_basic"
+      "model": "aethericfrontiers:block/energy_battery_basic"
     },
     "tier=advanced": {
-      "model": "aethericfrontiers:energy_battery_advanced"
+      "model": "aethericfrontiers:block/energy_battery_advanced"
     },
     "tier=elite": {
-      "model": "aethericfrontiers:energy_battery_elite"
+      "model": "aethericfrontiers:block/energy_battery_elite"
     }
   }
 }

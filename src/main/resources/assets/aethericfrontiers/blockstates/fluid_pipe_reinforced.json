@@ -1,7 +1,7 @@
 {
   "variants": {
     "normal": {
-      "model": "aethericfrontiers:fluid_pipe_reinforced"
+      "model": "aethericfrontiers:block/fluid_pipe_reinforced"
     }
   }
 }

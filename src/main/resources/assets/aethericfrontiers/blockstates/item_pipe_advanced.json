@@ -1,7 +1,7 @@
 {
   "variants": {
     "normal": {
-      "model": "aethericfrontiers:item_pipe_advanced"
+      "model": "aethericfrontiers:block/item_pipe_advanced"
     }
   }
 }

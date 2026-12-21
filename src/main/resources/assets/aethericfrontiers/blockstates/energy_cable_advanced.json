@@ -1,7 +1,7 @@
 {
   "variants": {
     "normal": {
-      "model": "aethericfrontiers:energy_cable_advanced"
+      "model": "aethericfrontiers:block/energy_cable_advanced"
     }
   }
 }
