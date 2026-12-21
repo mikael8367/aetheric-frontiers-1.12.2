@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "DGD",
+    "GTG",
+    "DGD"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "T": {
+      "item": "aethericfrontiers:fluid_tank",
+      "data": 0
+    }
+  },
+  "result": {
+    "item": "aethericfrontiers:fluid_tank",
+    "data": 1
+  }
+}
