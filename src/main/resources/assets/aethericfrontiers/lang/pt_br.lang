@@ -229,3 +229,10 @@ tile.aethericfrontiers.energy_battery_elite.name=Bateria de Energia Elite
 tile.aethericfrontiers.fluid_tank_basic.name=Tanque de Fluidos Básico
 tile.aethericfrontiers.fluid_tank_advanced.name=Tanque de Fluidos Avançado
 tile.aethericfrontiers.fluid_tank_industrial.name=Tanque de Fluidos Industrial
+
+tile.aethericfrontiers.item_pipe.name=Tubo de Itens Básico
+tile.aethericfrontiers.item_pipe_reinforced.name=Tubo de Itens Reforçado
+tile.aethericfrontiers.item_pipe_advanced.name=Tubo de Itens Avançado
+tile.aethericfrontiers.fluid_pipe.name=Tubo de Líquidos Básico
+tile.aethericfrontiers.fluid_pipe_reinforced.name=Tubo de Líquidos Reforçado
+tile.aethericfrontiers.fluid_pipe_advanced.name=Tubo de Líquidos Avançado
