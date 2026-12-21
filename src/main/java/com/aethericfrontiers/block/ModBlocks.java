@@ -13,6 +13,10 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 public final class ModBlocks {
     public static BlockGenerator GENERATOR;
     public static BlockCable ENERGY_CABLE;
+    public static BlockCable ENERGY_CABLE_REINFORCED;
+    public static BlockCable ENERGY_CABLE_ADVANCED;
+    public static BlockItemPipe ITEM_PIPE;
+    public static BlockFluidPipe FLUID_PIPE;
     public static BlockReactorCasing REACTOR_CASING;
 
     private ModBlocks() {}
@@ -21,9 +25,17 @@ public final class ModBlocks {
     public static void registerBlocks(RegistryEvent.Register<Block> event) {
         GENERATOR = new BlockGenerator();
         ENERGY_CABLE = new BlockCable();
+        ENERGY_CABLE_REINFORCED = new BlockCable("reinforced", 50000.0D, 2048.0D);
+        ENERGY_CABLE_ADVANCED = new BlockCable("advanced", 250000.0D, 16000.0D);
+        ITEM_PIPE = new BlockItemPipe();
+        FLUID_PIPE = new BlockFluidPipe();
         REACTOR_CASING = new BlockReactorCasing();
         event.getRegistry().register(GENERATOR);
         event.getRegistry().register(ENERGY_CABLE);
+        event.getRegistry().register(ENERGY_CABLE_REINFORCED);
+        event.getRegistry().register(ENERGY_CABLE_ADVANCED);
+        event.getRegistry().register(ITEM_PIPE);
+        event.getRegistry().register(FLUID_PIPE);
         event.getRegistry().register(REACTOR_CASING);
     }
 
@@ -51,6 +63,10 @@ public final class ModBlocks {
             cableItem.setRegistryName(ENERGY_CABLE.getRegistryName());
             event.getRegistry().register(cableItem);
         }
+        if (ENERGY_CABLE_REINFORCED != null) event.getRegistry().register(new ItemBlock(ENERGY_CABLE_REINFORCED).setRegistryName(ENERGY_CABLE_REINFORCED.getRegistryName()));
+        if (ENERGY_CABLE_ADVANCED != null) event.getRegistry().register(new ItemBlock(ENERGY_CABLE_ADVANCED).setRegistryName(ENERGY_CABLE_ADVANCED.getRegistryName()));
+        if (ITEM_PIPE != null) event.getRegistry().register(new ItemBlock(ITEM_PIPE).setRegistryName(ITEM_PIPE.getRegistryName()));
+        if (FLUID_PIPE != null) event.getRegistry().register(new ItemBlock(FLUID_PIPE).setRegistryName(FLUID_PIPE.getRegistryName()));
         if (REACTOR_CASING != null) {
             ItemBlock casingItem = new ItemBlock(REACTOR_CASING);
             casingItem.setRegistryName(REACTOR_CASING.getRegistryName());
