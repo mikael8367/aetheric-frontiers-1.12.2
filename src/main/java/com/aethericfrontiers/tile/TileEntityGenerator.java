@@ -13,6 +13,7 @@ import net.minecraft.tileentity.TileEntityFurnace;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.entity.item.EntityItem;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 
@@ -37,7 +38,7 @@ public class TileEntityGenerator extends TileEntity implements ITickable,
     private boolean isFuel(ItemStack stack) {
         if (stack.isEmpty()) return false;
         if (generatorType == GeneratorType.COAL.ordinal())
-            return stack.getItem() == Items.COAL;
+            return stack.getItem() == Items.COAL && stack.getMetadata() <= 1;
         return generatorType == GeneratorType.COMBUSTION.ordinal()
                 && TileEntityFurnace.getItemBurnTime(stack) > 0;
     }
@@ -83,7 +84,13 @@ public class TileEntityGenerator extends TileEntity implements ITickable,
                     ItemStack consumed = inventory.extractItem(0, 1, false);
                     if (!consumed.isEmpty() && consumed.getItem().hasContainerItem(consumed)) {
                         ItemStack remainder = consumed.getItem().getContainerItem(consumed);
-                        if (!remainder.isEmpty()) inventory.insertItem(0, remainder, false);
+                        if (!remainder.isEmpty()) {
+                            ItemStack left = inventory.insertItem(0, remainder, false);
+                            if (!left.isEmpty() && world != null) {
+                                world.spawnEntity(new EntityItem(world, pos.getX() + 0.5D,
+                                        pos.getY() + 0.5D, pos.getZ() + 0.5D, left));
+                            }
+                        }
                     }
                 }
             }
@@ -96,6 +103,11 @@ public class TileEntityGenerator extends TileEntity implements ITickable,
     }
 
     public IItemHandler getInventory() { return inventory; }
+    public ItemStack removeFuelForDrop() {
+        ItemStack stack = inventory.getStackInSlot(0).copy();
+        inventory.setStackInSlot(0, ItemStack.EMPTY);
+        return stack;
+    }
 
     @Override public boolean canOutputEnergy(EnumFacing side) { return side != null; }
     @Override public double pullEnergy(EnumFacing side, double amount, boolean simulate) {
