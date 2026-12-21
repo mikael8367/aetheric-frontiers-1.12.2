@@ -16,7 +16,7 @@ public final class TileEntityEnergyBattery extends TileEntity implements
     private double stored;
 
     private double capacity() {
-        if (world == null || pos == null) return 1000000.0D;
+        if (world == null || pos == null) return 16000000.0D;
         Tier tier = world.getBlockState(pos).getValue(BlockEnergyBattery.TIER);
         switch (tier) {
             case ADVANCED: return 4000000.0D;
