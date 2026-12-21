@@ -4,6 +4,8 @@ import com.aethericfrontiers.common.block.BlockIndustrialMachine;
 import com.aethericfrontiers.common.block.IndustrialMachineType;
 import com.aethericfrontiers.common.registry.ModItems;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockOldLog;
+import net.minecraft.block.BlockNewLog;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -20,6 +22,8 @@ import net.minecraftforge.energy.CapabilityEnergy;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidActionResult;
 import net.minecraftforge.fluids.FluidTank;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandlerItem;
@@ -57,7 +61,8 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
     @Override
     public int getSizeInventory() {
         switch (getMachineType()) {
-            case ENERGY_BANK: return 0;
+            case ENERGY_BANK:
+            case ELECTRIC_PUMP: return 0;
             case ALLOY_SMELTER: return 3;
             default: return 2;
         }
@@ -85,6 +90,10 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
                 return index == 0 && hasFluid(stack);
             case RECYCLER:
                 return index == 0 && getRecyclerOutput(stack) != null;
+            case SAWMILL:
+                return index == 0 && isLog(stack);
+            case INDUCTION_FURNACE:
+                return index == 0 && !FurnaceRecipes.instance().getSmeltingResult(stack).isEmpty();
             default:
                 return false;
         }
@@ -102,6 +111,8 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
             case ADVANCED_FURNACE:
             case RECYCLER:
             case FLUID_EXTRACTOR:
+            case SAWMILL:
+            case INDUCTION_FURNACE:
                 return index == 1;
             case ALLOY_SMELTER:
                 return index == 2;
@@ -119,6 +130,10 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
 
         if (type == IndustrialMachineType.ENERGY_BANK) {
             if (world.getTotalWorldTime() % 5L == 0L) distributeStoredEnergy();
+            return;
+        }
+        if (type == IndustrialMachineType.ELECTRIC_PUMP) {
+            if (world.getTotalWorldTime() % 20L == 0L) updatePump();
             return;
         }
         if (type == IndustrialMachineType.FLUID_EXTRACTOR) {
@@ -148,6 +163,26 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
             progress = 0;
             markDirty();
         } else if (world.getTotalWorldTime() % 20L == 0L) {
+            markDirty();
+        }
+    }
+
+    private void updatePump() {
+        if (energy.getEnergyStored() < 40 || fluidTank.getCapacity() - fluidTank.getFluidAmount() < 1000) return;
+        BlockPos sourcePos = pos.down();
+        if (!world.isBlockLoaded(sourcePos)) return;
+        IBlockState source = world.getBlockState(sourcePos);
+        FluidStack fluid = null;
+        if (source.getMaterial() == net.minecraft.block.material.Material.WATER
+                && source.getBlock().getMetaFromState(source) == 0) {
+            fluid = new FluidStack(FluidRegistry.WATER, 1000);
+        } else if (source.getMaterial() == net.minecraft.block.material.Material.LAVA
+                && source.getBlock().getMetaFromState(source) == 0) {
+            fluid = new FluidStack(FluidRegistry.LAVA, 1000);
+        }
+        if (fluid == null || fluidTank.fill(fluid, false) < 1000) return;
+        if (fluidTank.fill(fluid, true) == 1000 && world.setBlockToAir(sourcePos)) {
+            energy.consume(40);
             markDirty();
         }
     }
@@ -294,7 +329,7 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
         return null;
     }
 
-    private static boolean is(ItemStack stack, Item item) {
+    private static boolean isLog(ItemStack stack) {\n        if (stack.isEmpty()) return false;\n        Item oldLog = Item.getItemFromBlock(Blocks.LOG);\n        Item newLog = Item.getItemFromBlock(Blocks.LOG2);\n        return (stack.getItem() == oldLog && stack.getMetadata() >= 0 && stack.getMetadata() <= 3)\n                || (stack.getItem() == newLog && stack.getMetadata() >= 0 && stack.getMetadata() <= 1);\n    }\n\n    private static ItemStack getSawmillOutput(ItemStack input) {\n        if (!isLog(input)) return null;\n        int wood = input.getItem() == Item.getItemFromBlock(Blocks.LOG)\n                ? input.getMetadata() : input.getMetadata() + 4;\n        return new ItemStack(Blocks.PLANKS, 6, wood);\n    }\n\n    private static boolean is(ItemStack stack, Item item) {
         return !stack.isEmpty() && stack.getItem() == item && stack.getMetadata() == 0;
     }
 
