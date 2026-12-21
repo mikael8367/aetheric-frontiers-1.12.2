@@ -328,7 +328,22 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
         return null;
     }
 
-    private static boolean isLog(ItemStack stack) {\n        if (stack.isEmpty()) return false;\n        Item oldLog = Item.getItemFromBlock(Blocks.LOG);\n        Item newLog = Item.getItemFromBlock(Blocks.LOG2);\n        return (stack.getItem() == oldLog && stack.getMetadata() >= 0 && stack.getMetadata() <= 3)\n                || (stack.getItem() == newLog && stack.getMetadata() >= 0 && stack.getMetadata() <= 1);\n    }\n\n    private static ItemStack getSawmillOutput(ItemStack input) {\n        if (!isLog(input)) return null;\n        int wood = input.getItem() == Item.getItemFromBlock(Blocks.LOG)\n                ? input.getMetadata() : input.getMetadata() + 4;\n        return new ItemStack(Blocks.PLANKS, 6, wood);\n    }\n\n    private static boolean is(ItemStack stack, Item item) {
+    private static boolean isLog(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        Item oldLog = Item.getItemFromBlock(Blocks.LOG);
+        Item newLog = Item.getItemFromBlock(Blocks.LOG2);
+        return (stack.getItem() == oldLog && stack.getMetadata() >= 0 && stack.getMetadata() <= 3)
+                || (stack.getItem() == newLog && stack.getMetadata() >= 0 && stack.getMetadata() <= 1);
+    }
+
+    private static ItemStack getSawmillOutput(ItemStack input) {
+        if (!isLog(input)) return null;
+        int wood = input.getItem() == Item.getItemFromBlock(Blocks.LOG)
+                ? input.getMetadata() : input.getMetadata() + 4;
+        return new ItemStack(Blocks.PLANKS, 6, wood);
+    }
+
+    private static boolean is(ItemStack stack, Item item) {
         return !stack.isEmpty() && stack.getItem() == item && stack.getMetadata() == 0;
     }
 
