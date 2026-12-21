@@ -472,6 +472,9 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
             case URANIUM: dust = ModItems.URANIUM_DUST; break;
             case SILVER: dust = ModItems.SILVER_DUST; break;
             case LEAD: dust = ModItems.LEAD_DUST; break;
+            case NICKEL: dust = ModItems.NICKEL_DUST; break;
+            case LITHIUM: dust = ModItems.LITHIUM_DUST; break;
+            case PLATINUM: dust = ModItems.PLATINUM_DUST; break;
             default: return null;
         }
         return new ItemStack(dust, Math.max(1, count));
@@ -485,6 +488,9 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
         if (input.getItem() == ModItems.URANIUM_DUST) return new ItemStack(ModItems.URANIUM_INGOT);
         if (input.getItem() == ModItems.SILVER_DUST) return new ItemStack(ModItems.SILVER_INGOT);
         if (input.getItem() == ModItems.LEAD_DUST) return new ItemStack(ModItems.LEAD_INGOT);
+        if (input.getItem() == ModItems.NICKEL_DUST) return new ItemStack(ModItems.NICKEL_INGOT);
+        if (input.getItem() == ModItems.LITHIUM_DUST) return new ItemStack(ModItems.LITHIUM_INGOT);
+        if (input.getItem() == ModItems.PLATINUM_DUST) return new ItemStack(ModItems.PLATINUM_INGOT);
         return null;
     }
 
