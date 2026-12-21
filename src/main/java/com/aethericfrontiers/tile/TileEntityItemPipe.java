@@ -25,19 +25,32 @@ public class TileEntityItemPipe extends TileEntity implements ITickable {
         return handler;
     }
 
+    private int getTransferCount() {
+        if (world != null && pos != null && world.getBlockState(pos).getBlock() instanceof com.aethericfrontiers.block.BlockItemPipe)
+            return ((com.aethericfrontiers.block.BlockItemPipe) world.getBlockState(pos).getBlock()).getTransferCount();
+        return 1;
+    }
+
+    private int getTickInterval() {
+        if (world != null && pos != null && world.getBlockState(pos).getBlock() instanceof com.aethericfrontiers.block.BlockItemPipe)
+            return ((com.aethericfrontiers.block.BlockItemPipe) world.getBlockState(pos).getBlock()).getTickInterval();
+        return 10;
+    }
+
     private static final class Endpoint {
         final TileEntity tile; final EnumFacing face;
         Endpoint(TileEntity tile, EnumFacing face) { this.tile = tile; this.face = face; }
     }
 
     @Override public void update() {
-        if (world == null || world.isRemote || isInvalid() || ++cooldown < 10) return;
+        if (world == null || world.isRemote || isInvalid() || ++cooldown < getTickInterval()) return;
         cooldown = 0;
         List<BlockPos> network = new ArrayList<>();
         List<Endpoint> endpoints = new ArrayList<>();
         Set<BlockPos> visited = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         queue.add(pos); visited.add(pos);
+
         while (!queue.isEmpty() && network.size() < MAX_NETWORK_BLOCKS) {
             BlockPos pipePos = queue.removeFirst();
             network.add(pipePos);
@@ -48,44 +61,55 @@ public class TileEntityItemPipe extends TileEntity implements ITickable {
                     if (visited.add(adjacent)) queue.addLast(adjacent);
                 } else if (tile != null) {
                     boolean known = false;
-                    for (Endpoint endpoint : endpoints) if (endpoint.tile == tile && endpoint.face == face.getOpposite()) { known = true; break; }
+                    for (Endpoint endpoint : endpoints) {
+                        if (endpoint.tile == tile && endpoint.face == face.getOpposite()) { known = true; break; }
+                    }
                     if (!known) endpoints.add(new Endpoint(tile, face.getOpposite()));
                 }
             }
         }
+
+        int transferred = 0;
+        int limit = getTransferCount();
         for (Endpoint sourceEnd : endpoints) {
             IItemHandler source = getHandler(sourceEnd.tile, sourceEnd.face);
             if (source == null) continue;
-            for (int slot = 0; slot < source.getSlots(); slot++) {
-                ItemStack simulated = source.extractItem(slot, 1, true);
-                if (simulated.isEmpty()) continue;
+            for (int slot = 0; slot < source.getSlots() && transferred < limit; slot++) {
                 for (Endpoint targetEnd : endpoints) {
+                    if (transferred >= limit) break;
                     if (targetEnd.tile == sourceEnd.tile) continue;
                     IItemHandler target = getHandler(targetEnd.tile, targetEnd.face);
                     if (target == null) continue;
-                    int acceptedSlot = -1;
-                    for (int targetSlot = 0; targetSlot < target.getSlots(); targetSlot++) {
-                        if (target.insertItem(targetSlot, simulated, true).isEmpty()) {
-                            acceptedSlot = targetSlot;
+
+                    while (transferred < limit) {
+                        ItemStack simulated = source.extractItem(slot, 1, true);
+                        if (simulated.isEmpty()) break;
+                        int acceptedSlot = -1;
+                        for (int targetSlot = 0; targetSlot < target.getSlots(); targetSlot++) {
+                            if (target.insertItem(targetSlot, simulated, true).isEmpty()) {
+                                acceptedSlot = targetSlot;
+                                break;
+                            }
+                        }
+                        if (acceptedSlot < 0) break;
+                        ItemStack extracted = source.extractItem(slot, 1, false);
+                        if (extracted.isEmpty()) break;
+                        ItemStack remainder = target.insertItem(acceptedSlot, extracted, false);
+                        if (!remainder.isEmpty()) {
+                            source.insertItem(slot, remainder, false);
                             break;
                         }
+                        transferred++;
                     }
-                    if (acceptedSlot < 0) continue;
-                    ItemStack extracted = source.extractItem(slot, 1, false);
-                    if (extracted.isEmpty()) continue;
-                    ItemStack remainder = target.insertItem(acceptedSlot, extracted, false);
-                    if (!remainder.isEmpty()) {
-                        // The simulation should guarantee a full insertion; restore defensively.
-                        source.insertItem(slot, remainder, false);
-                        continue;
-                    }
-                    sourceEnd.tile.markDirty(); targetEnd.tile.markDirty();
-                    for (BlockPos pipePos : network) {
-                        TileEntity pipe = world.getTileEntity(pipePos);
-                        if (pipe != null) pipe.markDirty();
-                    }
-                    return;
                 }
+            }
+        }
+
+        if (transferred > 0) {
+            for (Endpoint endpoint : endpoints) endpoint.tile.markDirty();
+            for (BlockPos pipePos : network) {
+                TileEntity pipe = world.getTileEntity(pipePos);
+                if (pipe != null) pipe.markDirty();
             }
         }
     }
