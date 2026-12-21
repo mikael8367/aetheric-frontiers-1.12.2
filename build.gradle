@@ -42,6 +42,7 @@ dependencies {
     // Mekanism 9.8.3 API is compile-only; the mod is required at runtime.
     compileOnly fg.deobf('maven.modrinth:Ce6I4WUE:KIzASRO5')
     testImplementation 'junit:junit:4.13.2'
+    testImplementation fg.deobf('maven.modrinth:Ce6I4WUE:KIzASRO5')
 }
 
 test {
