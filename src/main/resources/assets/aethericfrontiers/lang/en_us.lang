@@ -211,3 +211,10 @@ container.aethericfrontiers.energized_smelter=Energized Smelter
 biome.aethericfrontiers.aetheric_forest.name=Aetheric Forest
 biome.aethericfrontiers.crystal_highlands.name=Crystal Highlands
 biome.aethericfrontiers.ashen_wastes.name=Ashen Wastes
+
+tile.aethericfrontiers.auto_planter.name=Automatic Planter
+tile.aethericfrontiers.crop_harvester.name=Automatic Harvester
+tile.aethericfrontiers.composter.name=Industrial Composter
+container.aethericfrontiers.auto_planter=Automatic Planter
+container.aethericfrontiers.crop_harvester=Automatic Harvester
+container.aethericfrontiers.composter=Industrial Composter
