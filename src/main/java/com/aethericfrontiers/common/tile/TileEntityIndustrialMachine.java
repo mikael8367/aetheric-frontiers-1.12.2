@@ -4,8 +4,6 @@ import com.aethericfrontiers.common.block.BlockIndustrialMachine;
 import com.aethericfrontiers.common.block.IndustrialMachineType;
 import com.aethericfrontiers.common.registry.ModItems;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockOldLog;
-import net.minecraft.block.BlockNewLog;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -30,7 +28,7 @@ import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 
 import java.util.List;
 
-/** Shared implementation for the seven industrial machine variants. */
+/** Shared implementation for the industrial machine variants. */
 public final class TileEntityIndustrialMachine extends TileEntityInventoryBase implements ITickable {
     private static final int PROCESSOR_CAPACITY = 32000;
     private static final int ENERGY_BANK_CAPACITY = 1000000;
@@ -173,11 +171,9 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
         if (!world.isBlockLoaded(sourcePos)) return;
         IBlockState source = world.getBlockState(sourcePos);
         FluidStack fluid = null;
-        if (source.getMaterial() == net.minecraft.block.material.Material.WATER
-                && source.getBlock().getMetaFromState(source) == 0) {
+        if (source.getBlock() == Blocks.WATER) {
             fluid = new FluidStack(FluidRegistry.WATER, 1000);
-        } else if (source.getMaterial() == net.minecraft.block.material.Material.LAVA
-                && source.getBlock().getMetaFromState(source) == 0) {
+        } else if (source.getBlock() == Blocks.LAVA) {
             fluid = new FluidStack(FluidRegistry.LAVA, 1000);
         }
         if (fluid == null || fluidTank.fill(fluid, false) < 1000) return;
