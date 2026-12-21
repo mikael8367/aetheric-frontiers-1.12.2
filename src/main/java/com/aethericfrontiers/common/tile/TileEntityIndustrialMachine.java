@@ -429,7 +429,8 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
     @Override
     public boolean hasCapability(Capability<?> capability, EnumFacing facing) {
         return capability == CapabilityEnergy.ENERGY
-                || (getMachineType() == IndustrialMachineType.FLUID_EXTRACTOR
+                || ((getMachineType() == IndustrialMachineType.FLUID_EXTRACTOR
+                || getMachineType() == IndustrialMachineType.ELECTRIC_PUMP)
                 && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY)
                 || super.hasCapability(capability, facing);
     }
@@ -438,7 +439,8 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
     @Override
     public <T> T getCapability(Capability<T> capability, EnumFacing facing) {
         if (capability == CapabilityEnergy.ENERGY) return (T) energy;
-        if (getMachineType() == IndustrialMachineType.FLUID_EXTRACTOR
+        if ((getMachineType() == IndustrialMachineType.FLUID_EXTRACTOR
+                || getMachineType() == IndustrialMachineType.ELECTRIC_PUMP)
                 && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) return (T) fluidTank;
         return super.getCapability(capability, facing);
     }
