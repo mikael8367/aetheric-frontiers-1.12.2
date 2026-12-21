@@ -68,6 +68,9 @@ public final class ModRecipes {
         registerMetalOre(OreType.URANIUM, "Uranium", ModItems.URANIUM_DUST, ModItems.URANIUM_INGOT);
         registerMetalOre(OreType.SILVER, "Silver", ModItems.SILVER_DUST, ModItems.SILVER_INGOT);
         registerMetalOre(OreType.LEAD, "Lead", ModItems.LEAD_DUST, ModItems.LEAD_INGOT);
+        registerMetalOre(OreType.NICKEL, "Nickel", ModItems.NICKEL_DUST, ModItems.NICKEL_INGOT);
+        registerMetalOre(OreType.LITHIUM, "Lithium", ModItems.LITHIUM_DUST, ModItems.LITHIUM_INGOT);
+        registerMetalOre(OreType.PLATINUM, "Platinum", ModItems.PLATINUM_DUST, ModItems.PLATINUM_INGOT);
         registered = true;
     }
 
