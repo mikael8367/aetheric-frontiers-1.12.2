@@ -2,6 +2,7 @@ package com.aethericfrontiers.client;
 
 import com.aethericfrontiers.AethericFrontiers;
 import com.aethericfrontiers.common.block.IndustrialMachineType;
+import com.aethericfrontiers.common.block.OreType;
 import com.aethericfrontiers.common.magic.MagicSpellSystem;
 import com.aethericfrontiers.common.magic.block.MagicBlocks;
 import com.aethericfrontiers.common.magic.item.MagicItems;
@@ -28,9 +29,28 @@ public final class ClientRegistryEvents {
         register(ModItems.GOLD_DUST);
         register(ModItems.AETHERIUM_INGOT);
         register(ModItems.STEEL_INGOT);
+        register(ModItems.COPPER_DUST);
+        register(ModItems.TIN_DUST);
+        register(ModItems.OSMIUM_DUST);
+        register(ModItems.URANIUM_DUST);
+        register(ModItems.SILVER_DUST);
+        register(ModItems.LEAD_DUST);
+        register(ModItems.COPPER_INGOT);
+        register(ModItems.TIN_INGOT);
+        register(ModItems.OSMIUM_INGOT);
+        register(ModItems.URANIUM_INGOT);
+        register(ModItems.SILVER_INGOT);
+        register(ModItems.LEAD_INGOT);
         registerBlock(ModBlocks.CONFLUX_CORE);
         registerBlock(ModBlocks.INDUSTRIAL_CRUSHER);
         registerBlock(ModBlocks.ARCANE_ALTAR);
+
+        Item oreItem = Item.getItemFromBlock(ModBlocks.AETHERIC_ORE);
+        for (OreType type : OreType.values()) {
+            ModelLoader.setCustomModelResourceLocation(oreItem, type.getMetadata(),
+                    new ModelResourceLocation(ModBlocks.AETHERIC_ORE.getRegistryName(),
+                            "type=" + type.getName()));
+        }
 
         Item industrialMachines = Item.getItemFromBlock(ModBlocks.INDUSTRIAL_MACHINE);
         for (IndustrialMachineType type : IndustrialMachineType.values()) {

@@ -26,6 +26,18 @@ public final class ModItems {
     public static final Item GOLD_DUST = item("gold_dust");
     public static final Item AETHERIUM_INGOT = item("aetherium_ingot");
     public static final Item STEEL_INGOT = item("steel_ingot");
+    public static final Item COPPER_DUST = item("copper_dust");
+    public static final Item TIN_DUST = item("tin_dust");
+    public static final Item OSMIUM_DUST = item("osmium_dust");
+    public static final Item URANIUM_DUST = item("uranium_dust");
+    public static final Item SILVER_DUST = item("silver_dust");
+    public static final Item LEAD_DUST = item("lead_dust");
+    public static final Item COPPER_INGOT = item("copper_ingot");
+    public static final Item TIN_INGOT = item("tin_ingot");
+    public static final Item OSMIUM_INGOT = item("osmium_ingot");
+    public static final Item URANIUM_INGOT = item("uranium_ingot");
+    public static final Item SILVER_INGOT = item("silver_ingot");
+    public static final Item LEAD_INGOT = item("lead_ingot");
 
     private ModItems() { }
 

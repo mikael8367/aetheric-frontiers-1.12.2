@@ -5,6 +5,7 @@ import com.aethericfrontiers.common.tile.TileEntityArcaneAltar;
 import com.aethericfrontiers.common.tile.TileEntityConfluxCore;
 import com.aethericfrontiers.common.tile.TileEntityIndustrialCrusher;
 import com.aethericfrontiers.common.tile.TileEntityIndustrialMachine;
+import com.aethericfrontiers.common.registry.ItemBlockAethericOre;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.event.RegistryEvent;
@@ -19,7 +20,7 @@ public final class ModRegistry {
     @SubscribeEvent
     public static void registerBlocks(RegistryEvent.Register<net.minecraft.block.Block> event) {
         event.getRegistry().registerAll(ModBlocks.CONFLUX_CORE, ModBlocks.INDUSTRIAL_CRUSHER,
-                ModBlocks.ARCANE_ALTAR, ModBlocks.INDUSTRIAL_MACHINE);
+                ModBlocks.ARCANE_ALTAR, ModBlocks.INDUSTRIAL_MACHINE, ModBlocks.AETHERIC_ORE);
     }
 
     @SubscribeEvent
@@ -33,6 +34,9 @@ public final class ModRegistry {
         event.getRegistry().register(new ItemBlock(ModBlocks.ARCANE_ALTAR)
                 .setRegistryName(ModBlocks.ARCANE_ALTAR.getRegistryName()).setCreativeTab(ModItems.MAGIC_TAB));
         event.getRegistry().register(new ItemBlockIndustrialMachine(ModBlocks.INDUSTRIAL_MACHINE));
+        event.getRegistry().register(new ItemBlockAethericOre(ModBlocks.AETHERIC_ORE)
+                .setRegistryName(ModBlocks.AETHERIC_ORE.getRegistryName())
+                .setCreativeTab(ModItems.MATERIALS_TAB));
     }
 
     public static void registerTileEntities() {

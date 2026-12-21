@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "type=copper": {
+      "model": "aethericfrontiers:copper_ore"
+    },
+    "type=tin": {
+      "model": "aethericfrontiers:tin_ore"
+    },
+    "type=osmium": {
+      "model": "aethericfrontiers:osmium_ore"
+    },
+    "type=uranium": {
+      "model": "aethericfrontiers:uranium_ore"
+    },
+    "type=silver": {
+      "model": "aethericfrontiers:silver_ore"
+    },
+    "type=lead": {
+      "model": "aethericfrontiers:lead_ore"
+    }
+  }
+}

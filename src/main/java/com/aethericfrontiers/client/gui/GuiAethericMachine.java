@@ -34,11 +34,11 @@ public final class GuiAethericMachine extends GuiContainer {
         fontRenderer.drawString(I18n.format("container.inventory"), 8, ySize - 94, 0xC8C8C8);
         if (machine instanceof TileEntityConfluxCore) {
             TileEntityConfluxCore core = (TileEntityConfluxCore) machine;
-            fontRenderer.drawString("FE " + core.getField(0) + " / " + core.getFieldMaxEnergy(), 8, 62, 0x73DDE5);
+            fontRenderer.drawString("J " + core.getField(0) + " / " + core.getFieldMaxEnergy(), 8, 62, 0x73DDE5);
             fontRenderer.drawString("Aether " + core.getField(1) + " / " + core.getFieldMaxArcane(), 8, 72, 0xB899FF);
         } else if (machine instanceof TileEntityIndustrialCrusher) {
             TileEntityIndustrialCrusher crusher = (TileEntityIndustrialCrusher) machine;
-            fontRenderer.drawString("FE " + crusher.getField(0) + " / " + crusher.getEnergyCapacity(),
+            fontRenderer.drawString("J " + crusher.getField(0) + " / " + crusher.getEnergyCapacity(),
                     8, 62, 0x73DDE5);
         } else if (machine instanceof TileEntityArcaneAltar) {
             TileEntityArcaneAltar altar = (TileEntityArcaneAltar) machine;
@@ -57,10 +57,11 @@ public final class GuiAethericMachine extends GuiContainer {
             fontRenderer.drawString(I18n.format("gui.aethericfrontiers.pedestal_essence"), 8, 62, 0xC5A7FF);
         } else if (machine instanceof TileEntityIndustrialMachine) {
             TileEntityIndustrialMachine industrial = (TileEntityIndustrialMachine) machine;
-            fontRenderer.drawString("FE " + industrial.getEnergyStored() + " / "
+            fontRenderer.drawString("J " + industrial.getEnergyStored() + " / "
                     + industrial.getEnergyCapacity(), 8, 62, 0x73DDE5);
             if (industrial.getMachineType() == IndustrialMachineType.FLUID_EXTRACTOR
-                    || industrial.getMachineType() == IndustrialMachineType.ELECTRIC_PUMP) {
+                    || industrial.getMachineType() == IndustrialMachineType.ELECTRIC_PUMP
+                    || industrial.getMachineType() == IndustrialMachineType.ORE_WASHER) {
                 fontRenderer.drawString("Fluido " + industrial.getFluidAmount() + " / "
                         + industrial.getFluidCapacity() + " mB", 8, 72, 0x63BFEA);
             }

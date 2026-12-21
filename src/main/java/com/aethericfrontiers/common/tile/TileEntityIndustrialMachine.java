@@ -3,6 +3,8 @@ package com.aethericfrontiers.common.tile;
 import com.aethericfrontiers.common.block.BlockIndustrialMachine;
 import com.aethericfrontiers.common.block.IndustrialMachineType;
 import com.aethericfrontiers.common.registry.ModItems;
+import com.aethericfrontiers.common.registry.ModBlocks;
+import com.aethericfrontiers.common.block.OreType;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
@@ -16,8 +18,10 @@ import net.minecraft.util.ITickable;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.energy.CapabilityEnergy;
-import net.minecraftforge.energy.IEnergyStorage;
+import mekanism.api.energy.IStrictEnergyAcceptor;
+import mekanism.api.energy.IStrictEnergyOutputter;
+import mekanism.api.energy.IStrictEnergyStorage;
+import mekanism.common.capabilities.Capabilities;
 import net.minecraftforge.fluids.FluidActionResult;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.FluidStack;
@@ -29,7 +33,8 @@ import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 import java.util.List;
 
 /** Shared implementation for the industrial machine variants. */
-public final class TileEntityIndustrialMachine extends TileEntityInventoryBase implements ITickable {
+public final class TileEntityIndustrialMachine extends TileEntityInventoryBase implements ITickable,
+        IStrictEnergyAcceptor, IStrictEnergyOutputter, IStrictEnergyStorage {
     private static final int PROCESSOR_CAPACITY = 32000;
     private static final int ENERGY_BANK_CAPACITY = 1000000;
     private static final int MINER_TICKS = 200;
@@ -92,6 +97,11 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
                 return index == 0 && isLog(stack);
             case INDUCTION_FURNACE:
                 return index == 0 && !FurnaceRecipes.instance().getSmeltingResult(stack).isEmpty();
+            case ENRICHMENT_CHAMBER:
+            case ORE_WASHER:
+                return index == 0 && getOreDust(stack, 1) != null;
+            case ENERGIZED_SMELTER:
+                return index == 0 && getIngotFromDust(stack) != null;
             default:
                 return false;
         }
@@ -111,6 +121,9 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
             case FLUID_EXTRACTOR:
             case SAWMILL:
             case INDUCTION_FURNACE:
+            case ENRICHMENT_CHAMBER:
+            case ORE_WASHER:
+            case ENERGIZED_SMELTER:
                 return index == 1;
             case ALLOY_SMELTER:
                 return index == 2;
@@ -143,6 +156,7 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
             return;
         }
 
+        if (type == IndustrialMachineType.ORE_WASHER && !hasWaterForOreWasher()) return;
         ProcessingRecipe recipe = findRecipe(type, getStackInSlot(0), getStackInSlot(1));
         if (recipe == null) {
             resetProgress();
@@ -154,6 +168,7 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
         energy.consume(recipe.energyPerTick);
         progress++;
         if (progress >= recipe.processTicks) {
+            if (type == IndustrialMachineType.ORE_WASHER) fluidTank.drain(1000, true);
             ItemStack first = getStackInSlot(0);
             first.shrink(recipe.consumeFirst);
             if (recipe.consumeSecond > 0) getStackInSlot(1).shrink(recipe.consumeSecond);
@@ -262,16 +277,19 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
     }
 
     private void distributeStoredEnergy() {
-        for (EnumFacing side : EnumFacing.values()) {
+        for (EnumFacing side : EnumFacing.VALUES) {
             net.minecraft.tileentity.TileEntity neighbor = world.getTileEntity(pos.offset(side));
-            if (neighbor == null || !neighbor.hasCapability(CapabilityEnergy.ENERGY, side.getOpposite())) continue;
-            IEnergyStorage target = neighbor.getCapability(CapabilityEnergy.ENERGY, side.getOpposite());
-            if (target == null || !target.canReceive()) continue;
-            int offered = energy.extractEnergy(2000, true);
-            if (offered <= 0) return;
-            int accepted = target.receiveEnergy(offered, false);
-            if (accepted > 0) {
-                energy.extractEnergy(accepted, false);
+            if (neighbor == null) continue;
+            IStrictEnergyAcceptor target = neighbor.getCapability(
+                    Capabilities.ENERGY_ACCEPTOR_CAPABILITY, side.getOpposite());
+            if (target == null || !target.canReceiveEnergy(side.getOpposite())) continue;
+            double offered = Math.min(2000.0D, energy.getStored());
+            if (offered <= 0.000001D) return;
+            double simulated = Math.max(0.0D, target.acceptEnergy(side.getOpposite(), offered, true));
+            double accepted = Math.max(0.0D, Math.min(offered,
+                    target.acceptEnergy(side.getOpposite(), Math.min(offered, simulated), false)));
+            if (accepted > 0.0D) {
+                energy.consume(accepted);
                 markDirty();
             }
         }
@@ -322,9 +340,52 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
                 ItemStack recycled = getRecyclerOutput(first);
                 if (recycled != null) return new ProcessingRecipe(1, 0, 1, recycled, 6, 60);
                 break;
+            case ENRICHMENT_CHAMBER:
+                ItemStack enrichedDust = getOreDust(first, 2);
+                if (enrichedDust != null) return new ProcessingRecipe(1, 0, 1, enrichedDust, 10, 80);
+                break;
+            case ORE_WASHER:
+                ItemStack washedDust = getOreDust(first, 3);
+                if (washedDust != null) return new ProcessingRecipe(1, 0, 1, washedDust, 14, 100);
+                break;
+            case ENERGIZED_SMELTER:
+                ItemStack ingot = getIngotFromDust(first);
+                if (ingot != null) return new ProcessingRecipe(1, 0, 1, ingot, 18, 50);
+                break;
             default:
                 break;
         }
+        return null;
+    }
+
+    private boolean hasWaterForOreWasher() {
+        FluidStack fluid = fluidTank.getFluid();
+        return fluid != null && fluid.getFluid() == FluidRegistry.WATER && fluid.amount >= 1000;
+    }
+
+    private static ItemStack getOreDust(ItemStack input, int count) {
+        if (input.isEmpty() || input.getItem() != Item.getItemFromBlock(ModBlocks.AETHERIC_ORE)) return null;
+        Item dust;
+        switch (OreType.byMetadata(input.getMetadata())) {
+            case COPPER: dust = ModItems.COPPER_DUST; break;
+            case TIN: dust = ModItems.TIN_DUST; break;
+            case OSMIUM: dust = ModItems.OSMIUM_DUST; break;
+            case URANIUM: dust = ModItems.URANIUM_DUST; break;
+            case SILVER: dust = ModItems.SILVER_DUST; break;
+            case LEAD: dust = ModItems.LEAD_DUST; break;
+            default: return null;
+        }
+        return new ItemStack(dust, Math.max(1, count));
+    }
+
+    private static ItemStack getIngotFromDust(ItemStack input) {
+        if (input.isEmpty()) return null;
+        if (input.getItem() == ModItems.COPPER_DUST) return new ItemStack(ModItems.COPPER_INGOT);
+        if (input.getItem() == ModItems.TIN_DUST) return new ItemStack(ModItems.TIN_INGOT);
+        if (input.getItem() == ModItems.OSMIUM_DUST) return new ItemStack(ModItems.OSMIUM_INGOT);
+        if (input.getItem() == ModItems.URANIUM_DUST) return new ItemStack(ModItems.URANIUM_INGOT);
+        if (input.getItem() == ModItems.SILVER_DUST) return new ItemStack(ModItems.SILVER_INGOT);
+        if (input.getItem() == ModItems.LEAD_DUST) return new ItemStack(ModItems.LEAD_INGOT);
         return null;
     }
 
@@ -430,7 +491,7 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
     @Override
     public NBTTagCompound writeToNBT(NBTTagCompound compound) {
         super.writeToNBT(compound);
-        compound.setInteger("MachineEnergy", energy.getEnergyStored());
+        compound.setDouble("MachineJoules", energy.getStored());
         compound.setInteger("MachineProgress", progress);
         fluidTank.writeToNBT(compound);
         return compound;
@@ -439,16 +500,20 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
     @Override
     public void readFromNBT(NBTTagCompound compound) {
         super.readFromNBT(compound);
-        energy.setStored(compound.getInteger("MachineEnergy"));
+        energy.setStored(compound.hasKey("MachineJoules") ? compound.getDouble("MachineJoules")
+                : compound.getInteger("MachineEnergy"));
         progress = Math.max(0, Math.min(MINER_TICKS, compound.getInteger("MachineProgress")));
         fluidTank.readFromNBT(compound);
     }
 
     @Override
     public boolean hasCapability(Capability<?> capability, EnumFacing facing) {
-        return capability == CapabilityEnergy.ENERGY
+        return capability == Capabilities.ENERGY_ACCEPTOR_CAPABILITY
+                || capability == Capabilities.ENERGY_OUTPUTTER_CAPABILITY
+                || capability == Capabilities.ENERGY_STORAGE_CAPABILITY
                 || ((getMachineType() == IndustrialMachineType.FLUID_EXTRACTOR
-                || getMachineType() == IndustrialMachineType.ELECTRIC_PUMP)
+                || getMachineType() == IndustrialMachineType.ELECTRIC_PUMP
+                || getMachineType() == IndustrialMachineType.ORE_WASHER)
                 && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY)
                 || super.hasCapability(capability, facing);
     }
@@ -456,60 +521,55 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
     @SuppressWarnings("unchecked")
     @Override
     public <T> T getCapability(Capability<T> capability, EnumFacing facing) {
-        if (capability == CapabilityEnergy.ENERGY) return (T) energy;
+        if (capability == Capabilities.ENERGY_ACCEPTOR_CAPABILITY
+                || capability == Capabilities.ENERGY_OUTPUTTER_CAPABILITY
+                || capability == Capabilities.ENERGY_STORAGE_CAPABILITY) return (T) this;
         if ((getMachineType() == IndustrialMachineType.FLUID_EXTRACTOR
-                || getMachineType() == IndustrialMachineType.ELECTRIC_PUMP)
+                || getMachineType() == IndustrialMachineType.ELECTRIC_PUMP
+                || getMachineType() == IndustrialMachineType.ORE_WASHER)
                 && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) return (T) fluidTank;
         return super.getCapability(capability, facing);
     }
 
-    private final class MachineEnergyStorage implements IEnergyStorage {
-        private int stored;
-
-        @Override
-        public int receiveEnergy(int maxReceive, boolean simulate) {
-            int accepted = Math.max(0, Math.min(Math.max(0, maxReceive),
-                    Math.min(2000, getEnergyCapacity() - stored)));
-            if (!simulate && accepted > 0) {
-                stored += accepted;
-                markDirty();
-            }
+    private final class MachineEnergyStorage {
+        private double stored;
+        private int getEnergyStored() { return (int) Math.round(stored); }
+        private double getStored() { return stored; }
+        private double receive(double amount, boolean simulate) {
+            if (amount <= 0.0D) return 0.0D;
+            double accepted = Math.max(0.0D, Math.min(amount,
+                    Math.min(2000.0D, getEnergyCapacity() - stored)));
+            if (!simulate && accepted > 0.0D) { stored += accepted; markDirty(); }
             return accepted;
         }
-
-        @Override
-        public int extractEnergy(int maxExtract, boolean simulate) {
-            if (getMachineType() != IndustrialMachineType.ENERGY_BANK) return 0;
-            int extracted = Math.max(0, Math.min(Math.max(0, maxExtract), Math.min(2000, stored)));
-            if (!simulate && extracted > 0) {
-                stored -= extracted;
-                markDirty();
-            }
-            return extracted;
+        private void setStored(double amount) {
+            stored = Math.max(0.0D, Math.min(getEnergyCapacity(), amount));
         }
-
-        @Override
-        public int getEnergyStored() { return stored; }
-
-        @Override
-        public int getMaxEnergyStored() { return getEnergyCapacity(); }
-
-        @Override
-        public boolean canExtract() {
-            return getMachineType() == IndustrialMachineType.ENERGY_BANK && stored > 0;
-        }
-
-        @Override
-        public boolean canReceive() { return stored < getEnergyCapacity(); }
-
-        private void setStored(int amount) {
-            stored = Math.max(0, Math.min(getEnergyCapacity(), amount));
-        }
-
-        private void consume(int amount) {
-            stored = Math.max(0, stored - Math.max(0, amount));
+        private void consume(double amount) {
+            stored = Math.max(0.0D, stored - Math.max(0.0D, amount));
         }
     }
+
+    @Override public boolean canOutputEnergy(EnumFacing side) {
+        return side != null && getMachineType() == IndustrialMachineType.ENERGY_BANK
+                && energy.getStored() > 0.000001D;
+    }
+    @Override public double pullEnergy(EnumFacing side, double amount, boolean simulate) {
+        if (!canOutputEnergy(side) || amount <= 0.0D) return 0.0D;
+        double extracted = Math.min(Math.min(amount, 2000.0D), energy.getStored());
+        if (!simulate && extracted > 0.0D) { energy.consume(extracted); markDirty(); }
+        return extracted;
+    }
+    @Override public boolean canReceiveEnergy(EnumFacing side) {
+        return side != null && energy.getStored() < getEnergyCapacity();
+    }
+    @Override public double acceptEnergy(EnumFacing side, double amount, boolean simulate) {
+        if (!canReceiveEnergy(side) || amount <= 0.0D) return 0.0D;
+        return energy.receive(amount, simulate);
+    }
+    @Override public double getEnergy() { return energy.getStored(); }
+    @Override public void setEnergy(double value) { energy.setStored(value); markDirty(); }
+    @Override public double getMaxEnergy() { return getEnergyCapacity(); }
 
     private static final class ProcessingRecipe {
         private final int consumeFirst;

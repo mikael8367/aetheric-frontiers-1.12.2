@@ -10,6 +10,9 @@ import com.aethericfrontiers.common.magic.ManaDataProvider;
 import com.aethericfrontiers.common.magic.MagicMachineRecipes;
 import com.aethericfrontiers.common.magic.entity.MagicEntityRegistry;
 import com.aethericfrontiers.common.magic.world.MagicWorldGenerator;
+import com.aethericfrontiers.common.worldgen.AethericOverworldBiomes;
+import com.aethericfrontiers.common.worldgen.WorldGenAethericOres;
+import com.aethericfrontiers.common.worldgen.WorldGenAethericStructures;
 import com.aethericfrontiers.common.proxy.IProxy;
 import com.aethericfrontiers.common.recipe.MachineRecipes;
 import com.aethericfrontiers.common.registry.ModRecipes;
@@ -57,6 +60,8 @@ public class AethericFrontiers {
         MagicEntityRegistry.register();
         MagicDimension.register();
         MagicWorldGenerator.register();
+        GameRegistry.registerWorldGenerator(new WorldGenAethericOres(), 2);
+        GameRegistry.registerWorldGenerator(new WorldGenAethericStructures(), 3);
         GameRegistry.registerTileEntity(TileEntityGenerator.class, MODID + ":generator");
         GameRegistry.registerTileEntity(TileEntityEnergyCable.class, MODID + ":energy_cable");
         proxy.registerMagicRenderers();
@@ -65,6 +70,7 @@ public class AethericFrontiers {
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
+        AethericOverworldBiomes.registerOverworldBiomes();
         MachineRecipes.registerDefaults();
         MagicMachineRecipes.registerDefaults();
         ModRecipes.register();

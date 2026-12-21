@@ -2,7 +2,10 @@ package com.aethericfrontiers.common.registry;
 
 import com.aethericfrontiers.AethericFrontiers;
 import com.aethericfrontiers.common.block.IndustrialMachineType;
+import com.aethericfrontiers.common.block.OreType;
+import net.minecraftforge.oredict.OreDictionary;
 import com.aethericfrontiers.common.recipe.MachineRecipes;
+import com.aethericfrontiers.common.registry.ModBlocks;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
@@ -47,10 +50,35 @@ public final class ModRecipes {
                 "IGI", "IFI", "IRI", 'I', Items.IRON_INGOT, 'G', Items.GOLD_INGOT, 'F', Blocks.FURNACE, 'R', Blocks.REDSTONE_BLOCK);
         shaped("electric_pump", machine(IndustrialMachineType.ELECTRIC_PUMP),
                 "IBI", "PFP", "IRI", 'I', Items.IRON_INGOT, 'B', Items.BUCKET, 'P', Blocks.PISTON, 'F', Blocks.FURNACE, 'R', Items.REDSTONE);
+        shaped("enrichment_chamber", machine(IndustrialMachineType.ENRICHMENT_CHAMBER),
+                "OGO", "IPI", "ORO", 'O', ModItems.OSMIUM_INGOT, 'G', Items.GOLD_INGOT,
+                'I', Items.IRON_INGOT, 'P', Blocks.PISTON, 'R', Blocks.REDSTONE_BLOCK);
+        shaped("ore_washer", machine(IndustrialMachineType.ORE_WASHER),
+                "TBT", "PWP", "TRT", 'T', ModItems.TIN_INGOT, 'B', Items.BUCKET,
+                'P', Blocks.PISTON, 'W', Blocks.CAULDRON, 'R', Items.REDSTONE);
+        shaped("energized_smelter", machine(IndustrialMachineType.ENERGIZED_SMELTER),
+                "OFO", "GRG", "OFO", 'O', ModItems.OSMIUM_INGOT, 'F', Blocks.FURNACE,
+                'G', Items.GOLD_INGOT, 'R', Blocks.REDSTONE_BLOCK);
 
         GameRegistry.addSmelting(ModItems.IRON_DUST, new ItemStack(Items.IRON_INGOT), 0.7F);
         GameRegistry.addSmelting(ModItems.GOLD_DUST, new ItemStack(Items.GOLD_INGOT), 0.7F);
+        registerMetalOre(OreType.COPPER, "Copper", ModItems.COPPER_DUST, ModItems.COPPER_INGOT);
+        registerMetalOre(OreType.TIN, "Tin", ModItems.TIN_DUST, ModItems.TIN_INGOT);
+        registerMetalOre(OreType.OSMIUM, "Osmium", ModItems.OSMIUM_DUST, ModItems.OSMIUM_INGOT);
+        registerMetalOre(OreType.URANIUM, "Uranium", ModItems.URANIUM_DUST, ModItems.URANIUM_INGOT);
+        registerMetalOre(OreType.SILVER, "Silver", ModItems.SILVER_DUST, ModItems.SILVER_INGOT);
+        registerMetalOre(OreType.LEAD, "Lead", ModItems.LEAD_DUST, ModItems.LEAD_INGOT);
         registered = true;
+    }
+
+    private static void registerMetalOre(OreType type, String dictionaryName,
+                                         net.minecraft.item.Item dust, net.minecraft.item.Item ingot) {
+        ItemStack ore = new ItemStack(ModBlocks.AETHERIC_ORE, 1, type.getMetadata());
+        OreDictionary.registerOre("ore" + dictionaryName, ore);
+        OreDictionary.registerOre("dust" + dictionaryName, dust);
+        OreDictionary.registerOre("ingot" + dictionaryName, ingot);
+        GameRegistry.addSmelting(ore, new ItemStack(ingot), 0.7F);
+        GameRegistry.addSmelting(dust, new ItemStack(ingot), 0.7F);
     }
 
     private static ItemStack machine(IndustrialMachineType type) {

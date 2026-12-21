@@ -1,6 +1,8 @@
 package com.aethericfrontiers.common.recipe;
 
 import com.aethericfrontiers.common.registry.ModItems;
+import com.aethericfrontiers.common.registry.ModBlocks;
+import com.aethericfrontiers.common.block.OreType;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.init.Items;
@@ -23,6 +25,12 @@ public final class MachineRecipes {
         }
         registerCrusher(new ItemStack(Blocks.IRON_ORE), new ItemStack(ModItems.IRON_DUST, 2), 4, 80);
         registerCrusher(new ItemStack(Blocks.GOLD_ORE), new ItemStack(ModItems.GOLD_DUST, 2), 4, 80);
+        registerCrusher(new ItemStack(ModBlocks.AETHERIC_ORE, 1, OreType.COPPER.getMetadata()), new ItemStack(ModItems.COPPER_DUST, 2), 5, 90);
+        registerCrusher(new ItemStack(ModBlocks.AETHERIC_ORE, 1, OreType.TIN.getMetadata()), new ItemStack(ModItems.TIN_DUST, 2), 5, 90);
+        registerCrusher(new ItemStack(ModBlocks.AETHERIC_ORE, 1, OreType.OSMIUM.getMetadata()), new ItemStack(ModItems.OSMIUM_DUST, 2), 7, 100);
+        registerCrusher(new ItemStack(ModBlocks.AETHERIC_ORE, 1, OreType.URANIUM.getMetadata()), new ItemStack(ModItems.URANIUM_DUST, 2), 8, 120);
+        registerCrusher(new ItemStack(ModBlocks.AETHERIC_ORE, 1, OreType.SILVER.getMetadata()), new ItemStack(ModItems.SILVER_DUST, 2), 6, 100);
+        registerCrusher(new ItemStack(ModBlocks.AETHERIC_ORE, 1, OreType.LEAD.getMetadata()), new ItemStack(ModItems.LEAD_DUST, 2), 6, 100);
         registerArcane(new ItemStack(Items.IRON_INGOT), new ItemStack(ModItems.AETHERIC_CRYSTAL),
                 new ItemStack(ModItems.AETHERIUM_INGOT), 8, 100);
         defaultsRegistered = true;

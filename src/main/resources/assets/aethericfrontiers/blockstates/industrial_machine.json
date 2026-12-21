@@ -29,6 +29,15 @@
     },
     "type=electric_pump": {
       "model": "aethericfrontiers:electric_pump"
+    },
+    "type=enrichment_chamber": {
+      "model": "aethericfrontiers:enrichment_chamber"
+    },
+    "type=ore_washer": {
+      "model": "aethericfrontiers:ore_washer"
+    },
+    "type=energized_smelter": {
+      "model": "aethericfrontiers:energized_smelter"
     }
   }
 }
