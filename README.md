@@ -22,35 +22,39 @@ Cinco variantes compartilham o bloco de gerador e armazenam até `100.000 J`:
 | Gerador a combustão | 30 J/t | Usa combustíveis reconhecidos pela fornalha vanilla e tenta preservar recipientes retornáveis. |
 | Gerador hidrelétrico | 6 J/t | Requer água adjacente. |
 
-Os geradores expõem as capacidades de armazenamento, entrada e saída de Joules do Mekanism. O Cabo de Energia também usa Joules: cada segmento armazena até `10.000 J`, transfere até `256 J/t` e distribui energia entre fontes, consumidores e cabos adjacentes. Geradores, combustível e carga são persistidos em NBT. Os geradores abrem uma GUI com combustível, progresso e energia armazenada.
+Os geradores e o Cabo de Energia usam Joules do Mekanism. Cada cabo armazena até `10.000 J` e transfere até `256 J/t`. Os geradores ambientais avaliam as condições do mundo; combustível e energia são salvos em NBT.
 
-Para usar: coloque um gerador; nos modelos a carvão e a combustão, segure o combustível e interaja com o bloco para inserir uma unidade; conecte um cabo universal Mekanism ou uma máquina compatível. Geradores ambientais começam a produzir quando suas condições são atendidas.
+## Tecnologia industrial: Forge Energy (FE)
 
-## Etapa 1: Fundação de Tecnologia e Magia
+As máquinas abaixo usam Forge Energy, que permanece separada da rede Joules do Mekanism. O mod não converte FE em J automaticamente.
 
-### Núcleo de Confluência
+### Máquinas existentes
 
-Armazena até `12.000 FE` e `8.000` unidades de energia arcana. Com espaço para uma carga completa, consome um Cristal Aetheric por segundo e gera `2.000 FE` e `1.000` de energia arcana. Transfere energia automaticamente para TileEntities adjacentes que aceitam Forge Energy ou Aetheric Energy.
+- **Núcleo de Confluência:** armazena FE e energia arcana; consome Cristais Aetheric para gerar as duas formas de energia e transfere energia para máquinas adjacentes compatíveis.
+- **Triturador Industrial:** transforma minérios de ferro e ouro em dois pós por minério.
+- **Altar Arcano:** consome energia arcana para transformar materiais em Lingotes Aetherium.
 
-### Triturador Industrial
+### Novas máquinas industriais
 
-Recebe Forge Energy e processa minérios no slot de entrada. Cada operação dura 80 ticks e consome 4 FE por tick:
+| Máquina | Funcionamento |
+|---|---|
+| Compressor | Comprime 9 lingotes de ferro, ouro ou carvão em seus respectivos blocos. |
+| Fundidor de Ligas | Combina 1 Lingote de Ferro e 1 Carvão para produzir 1 Lingote de Aço. |
+| Fornalha Avançada | Usa receitas vanilla de fundição, com energia FE e ciclo acelerado. |
+| Extrator de Fluidos | Esvazia recipientes compatíveis para um tanque interno de `8.000 mB`, exposto pela capacidade Forge Fluid. |
+| Reciclador Industrial | Recupera pepitas de ferramentas/armaduras de ferro e ouro, diamantes de equipamentos de diamante e gravetos de itens de madeira. |
+| Mineradora Automática | Extrai o bloco imediatamente abaixo; respeita líquidos, blocos indestrutíveis, TileEntities e espaço de saída. |
+| Banco de Energia | Armazena até `1.000.000 FE`, recebe energia e distribui até `2.000 FE` por transferência a máquinas adjacentes. |
 
-- Minério de ferro → 2 Pós de Ferro
-- Minério de ouro → 2 Pós de Ouro
-- Cada pó pode ser fundido em uma fornalha para obter o lingote correspondente.
+As sete máquinas novas usam variantes de metadados de um bloco industrial e um TileEntity compartilhado. Cada variante tem modelo 3D, nome localizado, receita de fabricação, interface e comportamento próprios.
 
-O inventário persiste em NBT e aceita inserção e extração por automação Forge.
+## Magia
 
-### Altar Arcano
+A aba **Magia** permanece separada da tecnologia. O Altar Arcano e o Núcleo de Confluência fazem parte da fundação do sistema de energia arcana.
 
-Recebe energia arcana de um Núcleo adjacente. Com um Lingote de Ferro e um Cristal Aetheric nos slots de entrada, realiza um ritual de 100 ticks, consome 8 unidades arcanas por tick e produz um Lingote Aetherium.
+## Automação, salvamento e GUIs
 
-### Receitas, GUIs e materiais
-
-As receitas de fabricação criam Cristais Aetheric, Núcleos, Trituradores e Altares. As GUIs das três máquinas incluem inventário, progresso e reservas; containers sincronizam slots e campos entre servidor e cliente. Inventários, energia e progresso são gravados em NBT.
-
-Os itens incluem Cristal Aetheric, Pó de Ferro, Pó de Ouro e Lingote Aetherium. As máquinas ficam na aba **Máquinas**; os materiais, na aba **Materiais**; a aba **Magia** foi criada e permanece vazia nesta etapa. Os nomes estão disponíveis em inglês e português do Brasil.
+As máquinas industriais salvam inventários, energia, progresso e fluido em NBT. As interfaces sincronizam energia, progresso e quantidade de fluido entre servidor e cliente. As máquinas expõem capacidades de itens e Forge Energy; o Extrator também expõe Forge Fluid. A Mineradora só remove blocos comuns sem TileEntity, líquidos ou dureza negativa e interrompe quando não há espaço de saída.
 
 ## Compilar e executar
 
@@ -62,4 +66,4 @@ Com JDK 8:
 ./gradlew runServer --args nogui
 ```
 
-O JAR é criado em `build/libs/`. A textura atual do cabo é uma textura vanilla provisória; o modelo tem braços nos seis lados e a conexão visual dinâmica por face ainda não foi implementada.
+O JAR é criado em `build/libs/`. A conexão visual dinâmica por face do cabo Joules ainda não está implementada.

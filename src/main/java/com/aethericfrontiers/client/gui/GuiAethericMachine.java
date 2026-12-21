@@ -1,10 +1,12 @@
 package com.aethericfrontiers.client.gui;
 
+import com.aethericfrontiers.common.block.IndustrialMachineType;
 import com.aethericfrontiers.common.gui.ModGuiHandler;
 import com.aethericfrontiers.common.inventory.ContainerAethericMachine;
 import com.aethericfrontiers.common.tile.TileEntityArcaneAltar;
 import com.aethericfrontiers.common.tile.TileEntityConfluxCore;
 import com.aethericfrontiers.common.tile.TileEntityIndustrialCrusher;
+import com.aethericfrontiers.common.tile.TileEntityIndustrialMachine;
 import com.aethericfrontiers.common.tile.TileEntityInventoryBase;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.resources.I18n;
@@ -25,8 +27,7 @@ public final class GuiAethericMachine extends GuiContainer {
 
     @Override
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-        String title = getTitle();
-        fontRenderer.drawString(title, 8, 6, 0xE7E7E7);
+        fontRenderer.drawString(getTitle(), 8, 6, 0xE7E7E7);
         fontRenderer.drawString(I18n.format("container.inventory"), 8, ySize - 94, 0xC8C8C8);
         if (machine instanceof TileEntityConfluxCore) {
             TileEntityConfluxCore core = (TileEntityConfluxCore) machine;
@@ -38,6 +39,14 @@ public final class GuiAethericMachine extends GuiContainer {
         } else if (machine instanceof TileEntityArcaneAltar) {
             TileEntityArcaneAltar altar = (TileEntityArcaneAltar) machine;
             fontRenderer.drawString("Aether " + altar.getField(0) + " / " + altar.getArcaneCapacity(), 8, 62, 0xB899FF);
+        } else if (machine instanceof TileEntityIndustrialMachine) {
+            TileEntityIndustrialMachine industrial = (TileEntityIndustrialMachine) machine;
+            fontRenderer.drawString("FE " + industrial.getEnergyStored() + " / " + industrial.getEnergyCapacity(),
+                    8, 62, 0x73DDE5);
+            if (industrial.getMachineType() == IndustrialMachineType.FLUID_EXTRACTOR) {
+                fontRenderer.drawString("Fluido " + industrial.getFluidAmount() + " / "
+                        + industrial.getFluidCapacity() + " mB", 8, 72, 0x63BFEA);
+            }
         }
     }
 
@@ -52,6 +61,7 @@ public final class GuiAethericMachine extends GuiContainer {
 
         int progress = 0;
         int maximum = 1;
+        int fillColor = 0xFFFFA64D;
         if (machine instanceof TileEntityIndustrialCrusher) {
             TileEntityIndustrialCrusher crusher = (TileEntityIndustrialCrusher) machine;
             progress = crusher.getProgress();
@@ -60,23 +70,40 @@ public final class GuiAethericMachine extends GuiContainer {
             TileEntityArcaneAltar altar = (TileEntityArcaneAltar) machine;
             progress = altar.getProgress();
             maximum = altar.getMaxProgress();
+            fillColor = 0xFF9D6BFF;
+        } else if (machine instanceof TileEntityIndustrialMachine) {
+            TileEntityIndustrialMachine industrial = (TileEntityIndustrialMachine) machine;
+            if (industrial.getMachineType() == IndustrialMachineType.FLUID_EXTRACTOR) {
+                progress = industrial.getFluidAmount();
+                maximum = industrial.getFluidCapacity();
+                fillColor = 0xFF4BAFE5;
+            } else if (industrial.getMachineType() == IndustrialMachineType.ENERGY_BANK) {
+                progress = industrial.getEnergyStored();
+                maximum = industrial.getEnergyCapacity();
+                fillColor = 0xFF5CCB89;
+            } else {
+                progress = industrial.getProgress();
+                maximum = industrial.getMaxProgress();
+            }
         }
+
         int width = maximum <= 0 ? 0 : MathHelper.clamp((int) (progress * 44.0F / maximum), 0, 44);
         drawRect(guiLeft + 66, guiTop + 42, guiLeft + 110, guiTop + 48, 0xFF10141B);
-        if (width > 0) {
-            int fill = guiId == ModGuiHandler.GUI_ARCANE_ALTAR ? 0xFF9D6BFF : 0xFFFFA64D;
-            drawRect(guiLeft + 66, guiTop + 42, guiLeft + 66 + width, guiTop + 48, fill);
-        }
+        if (width > 0) drawRect(guiLeft + 66, guiTop + 42, guiLeft + 66 + width, guiTop + 48, fillColor);
         drawRect(guiLeft + 7, guiTop + 27, guiLeft + xSize - 7, guiTop + 28, 0xFF59616D);
     }
 
     private String getTitle() {
-        if (guiId == ModGuiHandler.GUI_CONFLUX_CORE) {
+        if (guiId == ModGuiHandler.GUI_CONFLUX_CORE)
             return I18n.format("container.aethericfrontiers.conflux_core");
-        }
-        if (guiId == ModGuiHandler.GUI_INDUSTRIAL_CRUSHER) {
+        if (guiId == ModGuiHandler.GUI_INDUSTRIAL_CRUSHER)
             return I18n.format("container.aethericfrontiers.industrial_crusher");
+        if (guiId == ModGuiHandler.GUI_ARCANE_ALTAR)
+            return I18n.format("container.aethericfrontiers.arcane_altar");
+        if (machine instanceof TileEntityIndustrialMachine) {
+            return I18n.format("container.aethericfrontiers."
+                    + ((TileEntityIndustrialMachine) machine).getMachineType().getName());
         }
-        return I18n.format("container.aethericfrontiers.arcane_altar");
+        return I18n.format("container.aethericfrontiers.machine");
     }
 }

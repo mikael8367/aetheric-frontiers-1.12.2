@@ -1,0 +1,481 @@
+package com.aethericfrontiers.common.tile;
+
+import com.aethericfrontiers.common.block.BlockIndustrialMachine;
+import com.aethericfrontiers.common.block.IndustrialMachineType;
+import com.aethericfrontiers.common.registry.ModItems;
+import net.minecraft.block.Block;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.crafting.FurnaceRecipes;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.ITickable;
+import net.minecraft.util.NonNullList;
+import net.minecraft.util.math.BlockPos;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.energy.CapabilityEnergy;
+import net.minecraftforge.energy.IEnergyStorage;
+import net.minecraftforge.fluids.FluidActionResult;
+import net.minecraftforge.fluids.FluidTank;
+import net.minecraftforge.fluids.FluidUtil;
+import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+
+import java.util.List;
+
+/** Shared implementation for the seven industrial machine variants. */
+public final class TileEntityIndustrialMachine extends TileEntityInventoryBase implements ITickable {
+    private static final int PROCESSOR_CAPACITY = 32000;
+    private static final int ENERGY_BANK_CAPACITY = 1000000;
+    private static final int MINER_TICKS = 200;
+    private static final int TANK_CAPACITY = 8000;
+
+    private final MachineEnergyStorage energy = new MachineEnergyStorage();
+    private final FluidTank fluidTank = new FluidTank(TANK_CAPACITY);
+    private int progress;
+    private int syncedEnergyLow;
+    private int syncedEnergyHigh;
+    private int syncedFluidAmount;
+
+    public TileEntityIndustrialMachine() {
+        super(4);
+    }
+
+    public IndustrialMachineType getMachineType() {
+        if (world != null && pos != null) {
+            IBlockState state = world.getBlockState(pos);
+            if (state.getBlock() instanceof BlockIndustrialMachine) {
+                return state.getValue(BlockIndustrialMachine.TYPE);
+            }
+        }
+        return IndustrialMachineType.COMPRESSOR;
+    }
+
+    @Override
+    public int getSizeInventory() {
+        switch (getMachineType()) {
+            case ENERGY_BANK: return 0;
+            case ALLOY_SMELTER: return 3;
+            default: return 2;
+        }
+    }
+
+    @Override
+    public int[] getSlotsForFace(EnumFacing side) {
+        int[] slots = new int[getSizeInventory()];
+        for (int i = 0; i < slots.length; i++) slots[i] = i;
+        return slots;
+    }
+
+    @Override
+    public boolean isItemValidForSlot(int index, ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return false;
+        switch (getMachineType()) {
+            case COMPRESSOR:
+                return index == 0 && (is(stack, Items.IRON_INGOT) || is(stack, Items.GOLD_INGOT) || isCoal(stack));
+            case ALLOY_SMELTER:
+                return (index == 0 || index == 1)
+                        && (is(stack, Items.IRON_INGOT) || isCoal(stack));
+            case ADVANCED_FURNACE:
+                return index == 0 && !FurnaceRecipes.instance().getSmeltingResult(stack).isEmpty();
+            case FLUID_EXTRACTOR:
+                return index == 0 && hasFluid(stack);
+            case RECYCLER:
+                return index == 0 && getRecyclerOutput(stack) != null;
+            default:
+                return false;
+        }
+    }
+
+    @Override
+    public boolean canInsertItem(int index, ItemStack stack, EnumFacing direction) {
+        return isItemValidForSlot(index, stack);
+    }
+
+    @Override
+    public boolean canExtractItem(int index, ItemStack stack, EnumFacing direction) {
+        switch (getMachineType()) {
+            case COMPRESSOR:
+            case ADVANCED_FURNACE:
+            case RECYCLER:
+            case FLUID_EXTRACTOR:
+                return index == 1;
+            case ALLOY_SMELTER:
+                return index == 2;
+            case AUTOMATED_MINER:
+                return index == 0 || index == 1;
+            default:
+                return false;
+        }
+    }
+
+    @Override
+    public void update() {
+        if (world == null || world.isRemote) return;
+        IndustrialMachineType type = getMachineType();
+
+        if (type == IndustrialMachineType.ENERGY_BANK) {
+            if (world.getTotalWorldTime() % 5L == 0L) distributeStoredEnergy();
+            return;
+        }
+        if (type == IndustrialMachineType.FLUID_EXTRACTOR) {
+            if (world.getTotalWorldTime() % 20L == 0L) processFluidContainer();
+            return;
+        }
+        if (type == IndustrialMachineType.AUTOMATED_MINER) {
+            updateMiner();
+            return;
+        }
+
+        ProcessingRecipe recipe = findRecipe(type, getStackInSlot(0), getStackInSlot(1));
+        if (recipe == null) {
+            resetProgress();
+            return;
+        }
+        if (!canFit(getStackInSlot(recipe.outputSlot), recipe.output)
+                || energy.getEnergyStored() < recipe.energyPerTick) return;
+
+        energy.consume(recipe.energyPerTick);
+        progress++;
+        if (progress >= recipe.processTicks) {
+            ItemStack first = getStackInSlot(0);
+            first.shrink(recipe.consumeFirst);
+            if (recipe.consumeSecond > 0) getStackInSlot(1).shrink(recipe.consumeSecond);
+            addToSlot(recipe.outputSlot, recipe.output);
+            progress = 0;
+            markDirty();
+        } else if (world.getTotalWorldTime() % 20L == 0L) {
+            markDirty();
+        }
+    }
+
+    private void updateMiner() {
+        BlockPos targetPos = pos.down();
+        if (targetPos.getY() <= 0 || !world.isBlockLoaded(targetPos) || energy.getEnergyStored() < 2) return;
+
+        IBlockState state = world.getBlockState(targetPos);
+        Block block = state.getBlock();
+        if (block.isAir(state, world, targetPos) || block == Blocks.BEDROCK
+                || block.hasTileEntity(state) || state.getMaterial().isLiquid()
+                || block.getBlockHardness(state, world, targetPos) < 0.0F) {
+            resetProgress();
+            return;
+        }
+
+        if (progress >= MINER_TICKS - 1) {
+            NonNullList<ItemStack> drops = NonNullList.create();
+            block.getDrops(drops, world, targetPos, state, 0);
+            if (drops.isEmpty()) return;
+            ItemStack[] output = buildOutputStacks(drops);
+            if (output == null || !world.setBlockToAir(targetPos)) return;
+            inventory.set(0, output[0]);
+            inventory.set(1, output[1]);
+            progress = 0;
+            markDirty();
+            return;
+        }
+
+        energy.consume(2);
+        progress++;
+        if (world.getTotalWorldTime() % 20L == 0L) markDirty();
+    }
+
+    private ItemStack[] buildOutputStacks(List<ItemStack> drops) {
+        ItemStack[] result = {getStackInSlot(0).copy(), getStackInSlot(1).copy()};
+        for (ItemStack drop : drops) {
+            if (drop.isEmpty()) continue;
+            ItemStack pending = drop.copy();
+            for (int slot = 0; slot < result.length && !pending.isEmpty(); slot++) {
+                ItemStack current = result[slot];
+                if (current.isEmpty()) {
+                    int amount = Math.min(pending.getCount(),
+                            Math.min(getInventoryStackLimit(), pending.getMaxStackSize()));
+                    ItemStack placed = pending.copy();
+                    placed.setCount(amount);
+                    result[slot] = placed;
+                    pending.shrink(amount);
+                } else if (ItemStack.areItemsEqual(current, pending)
+                        && ItemStack.areItemStackTagsEqual(current, pending)) {
+                    int room = Math.min(getInventoryStackLimit(), current.getMaxStackSize()) - current.getCount();
+                    int amount = Math.min(Math.max(0, room), pending.getCount());
+                    if (amount > 0) {
+                        current.grow(amount);
+                        pending.shrink(amount);
+                    }
+                }
+            }
+            if (!pending.isEmpty()) return null;
+        }
+        return result;
+    }
+
+    private void processFluidContainer() {
+        ItemStack input = getStackInSlot(0);
+        if (input.isEmpty() || energy.getEnergyStored() < 160) return;
+        FluidActionResult simulated = FluidUtil.tryEmptyContainer(input, fluidTank, 1000, null, false);
+        if (!simulated.isSuccess() || !canFit(getStackInSlot(1), simulated.getResult())) return;
+        FluidActionResult result = FluidUtil.tryEmptyContainer(input, fluidTank, 1000, null, true);
+        if (!result.isSuccess()) return;
+
+        energy.consume(160);
+        if (input.getCount() > 1) input.shrink(1);
+        else inventory.set(0, ItemStack.EMPTY);
+        addToSlot(1, result.getResult());
+        markDirty();
+    }
+
+    private void distributeStoredEnergy() {
+        for (EnumFacing side : EnumFacing.values()) {
+            net.minecraft.tileentity.TileEntity neighbor = world.getTileEntity(pos.offset(side));
+            if (neighbor == null || !neighbor.hasCapability(CapabilityEnergy.ENERGY, side.getOpposite())) continue;
+            IEnergyStorage target = neighbor.getCapability(CapabilityEnergy.ENERGY, side.getOpposite());
+            if (target == null || !target.canReceive()) continue;
+            int offered = energy.extractEnergy(2000, true);
+            if (offered <= 0) return;
+            int accepted = target.receiveEnergy(offered, false);
+            if (accepted > 0) {
+                energy.extractEnergy(accepted, false);
+                markDirty();
+            }
+        }
+    }
+
+    private void resetProgress() {
+        if (progress != 0) {
+            progress = 0;
+            markDirty();
+        }
+    }
+
+    private boolean canFit(ItemStack existing, ItemStack result) {
+        if (result == null || result.isEmpty()) return false;
+        if (existing.isEmpty()) return result.getCount() <= Math.min(getInventoryStackLimit(), result.getMaxStackSize());
+        return ItemStack.areItemsEqual(existing, result) && ItemStack.areItemStackTagsEqual(existing, result)
+                && existing.getCount() + result.getCount()
+                <= Math.min(getInventoryStackLimit(), existing.getMaxStackSize());
+    }
+
+    private void addToSlot(int slot, ItemStack result) {
+        ItemStack existing = getStackInSlot(slot);
+        if (existing.isEmpty()) inventory.set(slot, result.copy());
+        else existing.grow(result.getCount());
+    }
+
+    private ProcessingRecipe findRecipe(IndustrialMachineType type, ItemStack first, ItemStack second) {
+        switch (type) {
+            case COMPRESSOR:
+                if (is(first, Items.IRON_INGOT) && first.getCount() >= 9)
+                    return new ProcessingRecipe(9, 0, 1, new ItemStack(Blocks.IRON_BLOCK), 8, 100);
+                if (is(first, Items.GOLD_INGOT) && first.getCount() >= 9)
+                    return new ProcessingRecipe(9, 0, 1, new ItemStack(Blocks.GOLD_BLOCK), 8, 100);
+                if (isCoal(first) && first.getCount() >= 9)
+                    return new ProcessingRecipe(9, 0, 1, new ItemStack(Blocks.COAL_BLOCK), 8, 100);
+                break;
+            case ALLOY_SMELTER:
+                if ((is(first, Items.IRON_INGOT) && isCoal(second))
+                        || (isCoal(first) && is(second, Items.IRON_INGOT)))
+                    return new ProcessingRecipe(1, 1, 2, new ItemStack(ModItems.STEEL_INGOT), 12, 120);
+                break;
+            case ADVANCED_FURNACE:
+                ItemStack smelted = FurnaceRecipes.instance().getSmeltingResult(first);
+                if (smelted != null && !smelted.isEmpty())
+                    return new ProcessingRecipe(1, 0, 1, smelted.copy(), 18, 40);
+                break;
+            case RECYCLER:
+                ItemStack recycled = getRecyclerOutput(first);
+                if (recycled != null) return new ProcessingRecipe(1, 0, 1, recycled, 6, 60);
+                break;
+            default:
+                break;
+        }
+        return null;
+    }
+
+    private static boolean is(ItemStack stack, Item item) {
+        return !stack.isEmpty() && stack.getItem() == item && stack.getMetadata() == 0;
+    }
+
+    private static boolean isCoal(ItemStack stack) {
+        return !stack.isEmpty() && stack.getItem() == Items.COAL && stack.getMetadata() == 0;
+    }
+
+    private static boolean hasFluid(ItemStack stack) {
+        net.minecraftforge.fluids.capability.IFluidHandlerItem handler = FluidUtil.getFluidHandler(stack);
+        return handler != null && handler.drain(1000, false) != null;
+    }
+
+    private static ItemStack getRecyclerOutput(ItemStack input) {
+        if (input.isEmpty()) return null;
+        Item item = input.getItem();
+        if (isAny(item, Items.IRON_PICKAXE, Items.IRON_AXE, Items.IRON_SHOVEL, Items.IRON_HOE,
+                Items.IRON_SWORD, Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS))
+            return new ItemStack(Items.IRON_NUGGET, 2);
+        if (isAny(item, Items.GOLDEN_PICKAXE, Items.GOLDEN_AXE, Items.GOLDEN_SHOVEL, Items.GOLDEN_HOE,
+                Items.GOLDEN_SWORD, Items.GOLDEN_HELMET, Items.GOLDEN_CHESTPLATE, Items.GOLDEN_LEGGINGS, Items.GOLDEN_BOOTS))
+            return new ItemStack(Items.GOLD_NUGGET, 2);
+        if (isAny(item, Items.DIAMOND_PICKAXE, Items.DIAMOND_AXE, Items.DIAMOND_SHOVEL, Items.DIAMOND_HOE,
+                Items.DIAMOND_SWORD, Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS))
+            return new ItemStack(Items.DIAMOND);
+        if (isAny(item, Items.BOW, Items.FISHING_ROD)) return new ItemStack(Items.STICK, 2);
+        if (isAny(item, Items.WOODEN_PICKAXE, Items.WOODEN_AXE, Items.WOODEN_SHOVEL,
+                Items.WOODEN_HOE, Items.WOODEN_SWORD)) return new ItemStack(Items.STICK);
+        return null;
+    }
+
+    private static boolean isAny(Item item, Item... choices) {
+        for (Item choice : choices) if (item == choice) return true;
+        return false;
+    }
+
+    public int getEnergyStored() { return energy.getEnergyStored(); }
+
+    public int getEnergyCapacity() {
+        return getMachineType() == IndustrialMachineType.ENERGY_BANK
+                ? ENERGY_BANK_CAPACITY : PROCESSOR_CAPACITY;
+    }
+
+    public int getProgress() { return progress; }
+
+    public int getMaxProgress() {
+        if (getMachineType() == IndustrialMachineType.AUTOMATED_MINER) return MINER_TICKS;
+        ProcessingRecipe recipe = findRecipe(getMachineType(), getStackInSlot(0), getStackInSlot(1));
+        return recipe == null ? 100 : recipe.processTicks;
+    }
+
+    public int getFluidAmount() {
+        return world != null && world.isRemote ? syncedFluidAmount : fluidTank.getFluidAmount();
+    }
+
+    public int getFluidCapacity() { return TANK_CAPACITY; }
+
+    @Override
+    public int getField(int id) {
+        if (id == 0) return energy.getEnergyStored() & 0xFFFF;
+        if (id == 1) return (energy.getEnergyStored() >>> 16) & 0xFFFF;
+        if (id == 2) return progress;
+        if (id == 3) return fluidTank.getFluidAmount();
+        return 0;
+    }
+
+    @Override
+    public void setField(int id, int value) {
+        if (id == 0) {
+            syncedEnergyLow = value & 0xFFFF;
+            energy.setStored((syncedEnergyHigh << 16) | syncedEnergyLow);
+        } else if (id == 1) {
+            syncedEnergyHigh = value & 0xFFFF;
+            energy.setStored((syncedEnergyHigh << 16) | syncedEnergyLow);
+        } else if (id == 2) {
+            progress = Math.max(0, Math.min(MINER_TICKS, value));
+        } else if (id == 3) {
+            syncedFluidAmount = Math.max(0, Math.min(TANK_CAPACITY, value));
+        }
+    }
+
+    @Override
+    public int getFieldCount() { return 4; }
+
+    @Override
+    public NBTTagCompound writeToNBT(NBTTagCompound compound) {
+        super.writeToNBT(compound);
+        compound.setInteger("MachineEnergy", energy.getEnergyStored());
+        compound.setInteger("MachineProgress", progress);
+        fluidTank.writeToNBT(compound);
+        return compound;
+    }
+
+    @Override
+    public void readFromNBT(NBTTagCompound compound) {
+        super.readFromNBT(compound);
+        energy.setStored(compound.getInteger("MachineEnergy"));
+        progress = Math.max(0, Math.min(MINER_TICKS, compound.getInteger("MachineProgress")));
+        fluidTank.readFromNBT(compound);
+    }
+
+    @Override
+    public boolean hasCapability(Capability<?> capability, EnumFacing facing) {
+        return capability == CapabilityEnergy.ENERGY
+                || (getMachineType() == IndustrialMachineType.FLUID_EXTRACTOR
+                && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY)
+                || super.hasCapability(capability, facing);
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public <T> T getCapability(Capability<T> capability, EnumFacing facing) {
+        if (capability == CapabilityEnergy.ENERGY) return (T) energy;
+        if (getMachineType() == IndustrialMachineType.FLUID_EXTRACTOR
+                && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) return (T) fluidTank;
+        return super.getCapability(capability, facing);
+    }
+
+    private final class MachineEnergyStorage implements IEnergyStorage {
+        private int stored;
+
+        @Override
+        public int receiveEnergy(int maxReceive, boolean simulate) {
+            int accepted = Math.max(0, Math.min(Math.max(0, maxReceive),
+                    Math.min(2000, getEnergyCapacity() - stored)));
+            if (!simulate && accepted > 0) {
+                stored += accepted;
+                markDirty();
+            }
+            return accepted;
+        }
+
+        @Override
+        public int extractEnergy(int maxExtract, boolean simulate) {
+            if (getMachineType() != IndustrialMachineType.ENERGY_BANK) return 0;
+            int extracted = Math.max(0, Math.min(Math.max(0, maxExtract), Math.min(2000, stored)));
+            if (!simulate && extracted > 0) {
+                stored -= extracted;
+                markDirty();
+            }
+            return extracted;
+        }
+
+        @Override
+        public int getEnergyStored() { return stored; }
+
+        @Override
+        public int getMaxEnergyStored() { return getEnergyCapacity(); }
+
+        @Override
+        public boolean canExtract() {
+            return getMachineType() == IndustrialMachineType.ENERGY_BANK && stored > 0;
+        }
+
+        @Override
+        public boolean canReceive() { return stored < getEnergyCapacity(); }
+
+        private void setStored(int amount) {
+            stored = Math.max(0, Math.min(getEnergyCapacity(), amount));
+        }
+
+        private void consume(int amount) {
+            stored = Math.max(0, stored - Math.max(0, amount));
+        }
+    }
+
+    private static final class ProcessingRecipe {
+        private final int consumeFirst;
+        private final int consumeSecond;
+        private final int outputSlot;
+        private final ItemStack output;
+        private final int energyPerTick;
+        private final int processTicks;
+
+        private ProcessingRecipe(int consumeFirst, int consumeSecond, int outputSlot,
+                                  ItemStack output, int energyPerTick, int processTicks) {
+            this.consumeFirst = consumeFirst;
+            this.consumeSecond = consumeSecond;
+            this.outputSlot = outputSlot;
+            this.output = output.copy();
+            this.energyPerTick = energyPerTick;
+            this.processTicks = processTicks;
+        }
+    }
+}

@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "type=compressor": {
+      "model": "aethericfrontiers:compressor"
+    },
+    "type=alloy_smelter": {
+      "model": "aethericfrontiers:alloy_smelter"
+    },
+    "type=advanced_furnace": {
+      "model": "aethericfrontiers:advanced_furnace"
+    },
+    "type=fluid_extractor": {
+      "model": "aethericfrontiers:fluid_extractor"
+    },
+    "type=recycler": {
+      "model": "aethericfrontiers:recycler"
+    },
+    "type=automated_miner": {
+      "model": "aethericfrontiers:automated_miner"
+    },
+    "type=energy_bank": {
+      "model": "aethericfrontiers:energy_bank"
+    }
+  }
+}
