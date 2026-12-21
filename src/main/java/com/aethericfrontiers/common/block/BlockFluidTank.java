@@ -4,6 +4,7 @@ import com.aethericfrontiers.AethericFrontiers;
 import com.aethericfrontiers.common.registry.ModItems;
 import com.aethericfrontiers.common.tile.TileEntityAethericFluidTank;
 import net.minecraft.block.BlockContainer;
+import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.state.BlockStateContainer;
@@ -44,6 +45,10 @@ public final class BlockFluidTank extends BlockContainer {
         setResistance(6.0F);
         setDefaultState(blockState.getBaseState().withProperty(TIER, Tier.BASIC));
     }
+
+    @Override public boolean isOpaqueCube(IBlockState state) { return false; }
+    @Override public boolean isFullCube(IBlockState state) { return false; }
+    @Override public BlockRenderLayer getBlockLayer() { return BlockRenderLayer.TRANSLUCENT; }
 
     @Override protected BlockStateContainer createBlockState() { return new BlockStateContainer(this, TIER); }
     @Override public IBlockState getStateFromMeta(int meta) { return getDefaultState().withProperty(TIER, Tier.byMeta(meta)); }
