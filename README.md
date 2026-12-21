@@ -44,3 +44,14 @@ Com Java 8:
 ```
 
 O JAR será gerado em `build/libs/`. O workflow do GitHub Actions também tenta compilar o projeto e publicar o JAR como artefato quando é acionado.
+
+
+## Cabo de energia e abas criativas
+
+- O Cabo de Energia usa as interfaces/capacidades Joules do Mekanism 9.8.x (não RF nem Forge Energy).
+- Cada segmento armazena até 10.000 J e transfere até 256 J por tick.
+- O cabo recolhe energia de saídas Mekanism adjacentes, distribui para máquinas que aceitam Joules e compartilha energia com segmentos vizinhos.
+- O bloco expõe as capacidades de entrada, saída e armazenamento Joules, permitindo que cabos universais e máquinas Mekanism interajam com ele.
+- A aba **Tecnologia** contém geradores e cabos. A aba **Magia** foi criada e está pronta para receber os itens mágicos.
+
+Observação: a aparência atual do cabo usa uma textura vanilla provisória. O modelo tem braços nos seis lados; conexão visual dinâmica por face e testes dentro do jogo ainda precisam ser verificados.

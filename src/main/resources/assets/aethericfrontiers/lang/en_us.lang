@@ -1,3 +1,8 @@
+tile.aethericfrontiers.generator.wind_turbine.name=Wind Turbine
+tile.aethericfrontiers.generator.solar_panel.name=Solar Panel
+tile.aethericfrontiers.generator.coal_generator.name=Coal Generator
+tile.aethericfrontiers.generator.combustion_generator.name=Combustion Generator
+tile.aethericfrontiers.generator.hydro_generator.name=Hydroelectric Generator
 tile.aethericfrontiers.energy_cable.name=Energy Cable
 itemGroup.aethericfrontiers.technology=Technology
 itemGroup.aethericfrontiers.magic=Magic
