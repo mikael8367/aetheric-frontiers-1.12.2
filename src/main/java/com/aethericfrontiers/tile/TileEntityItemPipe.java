@@ -54,23 +54,28 @@ public class TileEntityItemPipe extends TileEntity implements ITickable {
                     if (targetEnd.tile == sourceEnd.tile) continue;
                     IItemHandler target = targetEnd.tile.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, targetEnd.face);
                     if (target == null) continue;
+                    int acceptedSlot = -1;
+                    for (int targetSlot = 0; targetSlot < target.getSlots(); targetSlot++) {
+                        if (target.insertItem(targetSlot, simulated, true).isEmpty()) {
+                            acceptedSlot = targetSlot;
+                            break;
+                        }
+                    }
+                    if (acceptedSlot < 0) continue;
                     ItemStack extracted = source.extractItem(slot, 1, false);
                     if (extracted.isEmpty()) continue;
-                    ItemStack remainder = extracted;
-                    for (int targetSlot = 0; targetSlot < target.getSlots() && !remainder.isEmpty(); targetSlot++)
-                        remainder = target.insertItem(targetSlot, remainder, false);
+                    ItemStack remainder = target.insertItem(acceptedSlot, extracted, false);
                     if (!remainder.isEmpty()) {
-                        ItemStack restore = remainder;
-                        for (int restoreSlot = 0; restoreSlot < source.getSlots() && !restore.isEmpty(); restoreSlot++)
-                            restore = source.insertItem(restoreSlot, restore, false);
-                    } else {
-                        sourceEnd.tile.markDirty(); targetEnd.tile.markDirty();
-                        for (BlockPos pipePos : network) {
-                            TileEntity pipe = world.getTileEntity(pipePos);
-                            if (pipe != null) pipe.markDirty();
-                        }
-                        return;
+                        // The simulation should guarantee a full insertion; restore defensively.
+                        source.insertItem(slot, remainder, false);
+                        continue;
                     }
+                    sourceEnd.tile.markDirty(); targetEnd.tile.markDirty();
+                    for (BlockPos pipePos : network) {
+                        TileEntity pipe = world.getTileEntity(pipePos);
+                        if (pipe != null) pipe.markDirty();
+                    }
+                    return;
                 }
             }
         }
