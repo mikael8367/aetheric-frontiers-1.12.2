@@ -16,8 +16,8 @@ public final class ItemBlockStorage extends ItemBlock {
     }
     @Override public int getMetadata(int damage) { return damage; }
     @Override public String getItemStackDisplayName(ItemStack stack) {
-        String path = getBlock().getRegistryName().getPath();
-        String tier = getBlock().getRegistryName().getPath().equals("energy_battery")
+        String path = getBlock().getRegistryName().getResourcePath();
+        String tier = getBlock().getRegistryName().getResourcePath().equals("energy_battery")
                 ? new String[]{"basic", "advanced", "elite"}[Math.max(0, Math.min(2, stack.getMetadata()))]
                 : new String[]{"basic", "advanced", "industrial"}[Math.max(0, Math.min(2, stack.getMetadata()))];
         return I18n.translateToLocal("tile." + AethericFrontiers.MODID + "." + path + "_" + tier + ".name");
