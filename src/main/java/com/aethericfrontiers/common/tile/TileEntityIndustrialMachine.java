@@ -177,9 +177,12 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
             fluid = new FluidStack(FluidRegistry.LAVA, 1000);
         }
         if (fluid == null || fluidTank.fill(fluid, false) < 1000) return;
-        if (fluidTank.fill(fluid, true) == 1000 && world.setBlockToAir(sourcePos)) {
+        if (!world.setBlockToAir(sourcePos)) return;
+        if (fluidTank.fill(fluid, true) == 1000) {
             energy.consume(40);
             markDirty();
+        } else {
+            world.setBlockState(sourcePos, source, 3);
         }
     }
 
