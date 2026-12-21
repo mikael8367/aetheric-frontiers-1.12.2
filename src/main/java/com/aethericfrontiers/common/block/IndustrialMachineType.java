@@ -15,7 +15,10 @@ public enum IndustrialMachineType implements IStringSerializable {
     ELECTRIC_PUMP(9, "electric_pump"),
     ENRICHMENT_CHAMBER(10, "enrichment_chamber"),
     ORE_WASHER(11, "ore_washer"),
-    ENERGIZED_SMELTER(12, "energized_smelter");
+    ENERGIZED_SMELTER(12, "energized_smelter"),
+    AUTO_PLANTER(13, "auto_planter"),
+    CROP_HARVESTER(14, "crop_harvester"),
+    COMPOSTER(15, "composter");
 
     private final int metadata;
     private final String name;
