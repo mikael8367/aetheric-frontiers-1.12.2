@@ -27,6 +27,8 @@ public final class ContainerAethericMachine extends Container {
             positions = new int[][]{{80, 36}};
         } else if (machineSlots == 2) {
             positions = new int[][]{{44, 36}, {116, 36}};
+        } else if (machineSlots == 4) {
+            positions = new int[][]{{35, 30}, {62, 30}, {98, 30}, {125, 30}};
         } else {
             positions = new int[][]{{35, 36}, {62, 36}, {125, 36}};
         }
