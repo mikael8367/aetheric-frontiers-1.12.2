@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","pattern":["III","GFG","IRI"],"key":{"I":{"item":"minecraft:iron_ingot"},"G":{"item":"minecraft:glass"},"F":{"item":"minecraft:water_bucket"},"R":{"item":"minecraft:redstone"}},"result":{"item":"aethericfrontiers:generator","data":4}}

@@ -1,0 +1,140 @@
+package com.aethericfrontiers.tile;
+
+import com.aethericfrontiers.block.BlockGenerator.GeneratorType;
+import mekanism.api.energy.IStrictEnergyAcceptor;
+import mekanism.api.energy.IStrictEnergyOutputter;
+import mekanism.api.energy.IStrictEnergyStorage;
+import net.minecraft.block.material.Material;
+import net.minecraft.init.Items;
+import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.tileentity.TileEntityFurnace;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.ITickable;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemStackHandler;
+
+public class TileEntityGenerator extends TileEntity implements ITickable,
+        IStrictEnergyAcceptor, IStrictEnergyOutputter, IStrictEnergyStorage {
+    private static final double CAPACITY = 100000.0D;
+    private static final int[] OUTPUT = {8, 5, 20, 30, 6};
+    private int generatorType;
+    private double energy;
+    private int burnTime;
+    private int totalBurnTime;
+    private int dirtyTicks;
+
+    private final ItemStackHandler inventory = new ItemStackHandler(1) {
+        @Override protected void onContentsChanged(int slot) { markDirty(); }
+        @Override public boolean isItemValid(int slot, ItemStack stack) { return isFuel(stack); }
+    };
+
+    public TileEntityGenerator() { this(0); }
+    public TileEntityGenerator(int type) { generatorType = Math.max(0, Math.min(4, type)); }
+
+    private boolean isFuel(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        if (generatorType == GeneratorType.COAL.ordinal())
+            return stack.getItem() == Items.COAL;
+        return generatorType == GeneratorType.COMBUSTION.ordinal()
+                && TileEntityFurnace.getItemBurnTime(stack) > 0;
+    }
+
+    @Override public void update() {
+        if (world == null || world.isRemote || isInvalid()) return;
+        int produced = energy < CAPACITY ? getProduction() : 0;
+        if (produced > 0) energy = Math.min(CAPACITY, energy + produced);
+        if (produced > 0 && ++dirtyTicks >= 20) {
+            dirtyTicks = 0;
+            markDirty();
+        }
+    }
+
+    private int getProduction() {
+        switch (generatorType) {
+            case 0:
+                if (pos.getY() < 64 || !world.canSeeSky(pos.up())) return 0;
+                return Math.min(OUTPUT[0], 2 + (pos.getY() - 64) / 24);
+            case 1:
+                return world.isDaytime() && world.canSeeSky(pos.up()) && !world.isRainingAt(pos.up())
+                        ? OUTPUT[1] : 0;
+            case 2:
+            case 3:
+                return tickFuelGenerator();
+            case 4:
+                for (EnumFacing side : EnumFacing.HORIZONTALS)
+                    if (world.getBlockState(pos.offset(side)).getMaterial() == Material.WATER)
+                        return OUTPUT[4];
+                return 0;
+            default: return 0;
+        }
+    }
+
+    private int tickFuelGenerator() {
+        if (burnTime <= 0) {
+            ItemStack fuel = inventory.getStackInSlot(0);
+            if (isFuel(fuel)) {
+                int duration = TileEntityFurnace.getItemBurnTime(fuel);
+                if (duration > 0) {
+                    burnTime = duration;
+                    totalBurnTime = duration;
+                    inventory.extractItem(0, 1, false);
+                }
+            }
+        }
+        if (burnTime > 0) {
+            burnTime--;
+            return OUTPUT[generatorType];
+        }
+        return 0;
+    }
+
+    public IItemHandler getInventory() { return inventory; }
+
+    @Override public boolean canOutputEnergy(EnumFacing side) { return side != null; }
+    @Override public double pullEnergy(EnumFacing side, double amount, boolean simulate) {
+        if (side == null || amount <= 0) return 0;
+        double extracted = Math.min(energy, amount);
+        if (!simulate && extracted > 0) { energy -= extracted; markDirty(); }
+        return extracted;
+    }
+    @Override public boolean canReceiveEnergy(EnumFacing side) { return false; }
+    @Override public double acceptEnergy(EnumFacing side, double amount, boolean simulate) { return 0; }
+    @Override public double getEnergy() { return energy; }
+    @Override public void setEnergy(double value) {
+        energy = Math.max(0, Math.min(CAPACITY, value));
+        markDirty();
+    }
+    @Override public double getMaxEnergy() { return CAPACITY; }
+
+    @Override public boolean hasCapability(net.minecraftforge.common.capabilities.Capability<?> capability,
+                                          EnumFacing facing) {
+        return capability == net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY
+                || super.hasCapability(capability, facing);
+    }
+    @SuppressWarnings("unchecked")
+    @Override public <T> T getCapability(net.minecraftforge.common.capabilities.Capability<T> capability,
+                                         EnumFacing facing) {
+        if (capability == net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
+            return (T) inventory;
+        return super.getCapability(capability, facing);
+    }
+
+    @Override public NBTTagCompound writeToNBT(NBTTagCompound compound) {
+        compound.setInteger("GeneratorType", generatorType);
+        compound.setDouble("Energy", energy);
+        compound.setInteger("BurnTime", burnTime);
+        compound.setInteger("TotalBurnTime", totalBurnTime);
+        compound.setTag("Inventory", inventory.serializeNBT());
+        return super.writeToNBT(compound);
+    }
+    @Override public void readFromNBT(NBTTagCompound compound) {
+        super.readFromNBT(compound);
+        generatorType = Math.max(0, Math.min(4, compound.getInteger("GeneratorType")));
+        energy = Math.max(0, Math.min(CAPACITY, compound.getDouble("Energy")));
+        burnTime = Math.max(0, compound.getInteger("BurnTime"));
+        totalBurnTime = Math.max(0, compound.getInteger("TotalBurnTime"));
+        if (compound.hasKey("Inventory")) inventory.deserializeNBT(compound.getCompoundTag("Inventory"));
+    }
+}

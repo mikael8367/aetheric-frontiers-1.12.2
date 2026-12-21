@@ -1,0 +1,9 @@
+{
+  "variants": {
+    "type=wind_turbine": { "model": "aethericfrontiers:generator_wind_turbine" },
+    "type=solar_panel": { "model": "aethericfrontiers:generator_solar_panel" },
+    "type=coal_generator": { "model": "aethericfrontiers:generator_coal_generator" },
+    "type=combustion_generator": { "model": "aethericfrontiers:generator_combustion_generator" },
+    "type=hydro_generator": { "model": "aethericfrontiers:generator_hydro_generator" }
+  }
+}
