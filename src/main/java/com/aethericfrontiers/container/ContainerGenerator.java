@@ -30,7 +30,10 @@ public class ContainerGenerator extends Container {
     }
 
     @Override public boolean canInteractWith(EntityPlayer player) {
-        return generator != null && !generator.isInvalid() && generator.isUsableByPlayer(player);
+        if (generator == null || generator.isInvalid() || generator.getWorld() == null) return false;
+        net.minecraft.util.math.BlockPos pos = generator.getPos();
+        return generator.getWorld().getTileEntity(pos) == generator
+                && player.getDistanceSq(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D) <= 64.0D;
     }
 
     @Override public void detectAndSendChanges() {
