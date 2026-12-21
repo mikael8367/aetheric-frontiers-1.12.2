@@ -4,6 +4,7 @@ import com.aethericfrontiers.block.BlockGenerator.GeneratorType;
 import mekanism.api.energy.IStrictEnergyAcceptor;
 import mekanism.api.energy.IStrictEnergyOutputter;
 import mekanism.api.energy.IStrictEnergyStorage;
+import mekanism.common.capabilities.Capabilities;
 import net.minecraft.block.material.Material;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
@@ -79,7 +80,11 @@ public class TileEntityGenerator extends TileEntity implements ITickable,
                 if (duration > 0) {
                     burnTime = duration;
                     totalBurnTime = duration;
-                    inventory.extractItem(0, 1, false);
+                    ItemStack consumed = inventory.extractItem(0, 1, false);
+                    if (!consumed.isEmpty() && consumed.getItem().hasContainerItem(consumed)) {
+                        ItemStack remainder = consumed.getItem().getContainerItem(consumed);
+                        if (!remainder.isEmpty()) inventory.insertItem(0, remainder, false);
+                    }
                 }
             }
         }
@@ -111,6 +116,9 @@ public class TileEntityGenerator extends TileEntity implements ITickable,
     @Override public boolean hasCapability(net.minecraftforge.common.capabilities.Capability<?> capability,
                                           EnumFacing facing) {
         return capability == net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY
+                || capability == Capabilities.ENERGY_OUTPUTTER_CAPABILITY
+                || capability == Capabilities.ENERGY_STORAGE_CAPABILITY
+                || capability == Capabilities.ENERGY_ACCEPTOR_CAPABILITY
                 || super.hasCapability(capability, facing);
     }
     @SuppressWarnings("unchecked")
@@ -118,6 +126,10 @@ public class TileEntityGenerator extends TileEntity implements ITickable,
                                          EnumFacing facing) {
         if (capability == net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
             return (T) inventory;
+        if (capability == Capabilities.ENERGY_OUTPUTTER_CAPABILITY
+                || capability == Capabilities.ENERGY_STORAGE_CAPABILITY
+                || capability == Capabilities.ENERGY_ACCEPTOR_CAPABILITY)
+            return (T) this;
         return super.getCapability(capability, facing);
     }
 
