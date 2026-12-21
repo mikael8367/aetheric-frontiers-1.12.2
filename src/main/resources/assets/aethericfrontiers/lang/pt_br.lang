@@ -236,3 +236,13 @@ tile.aethericfrontiers.item_pipe_advanced.name=Tubo de Itens Avançado
 tile.aethericfrontiers.fluid_pipe.name=Tubo de Líquidos Básico
 tile.aethericfrontiers.fluid_pipe_reinforced.name=Tubo de Líquidos Reforçado
 tile.aethericfrontiers.fluid_pipe_advanced.name=Tubo de Líquidos Avançado
+
+item.aethericfrontiers.nickel_dust.name=Pó de Níquel
+item.aethericfrontiers.lithium_dust.name=Pó de Lítio
+item.aethericfrontiers.platinum_dust.name=Pó de Platina
+item.aethericfrontiers.nickel_ingot.name=Lingote de Níquel
+item.aethericfrontiers.lithium_ingot.name=Lingote de Lítio
+item.aethericfrontiers.platinum_ingot.name=Lingote de Platina
+tile.aethericfrontiers.aetheric_ore.nickel.name=Minério de Níquel
+tile.aethericfrontiers.aetheric_ore.lithium.name=Minério de Lítio
+tile.aethericfrontiers.aetheric_ore.platinum.name=Minério de Platina
