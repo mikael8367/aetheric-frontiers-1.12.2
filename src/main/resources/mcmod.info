@@ -1,0 +1,16 @@
+[
+{
+  "modid": "aethericfrontiers",
+  "name": "Aetheric Frontiers",
+  "description": "Base project for Minecraft 1.12.2 with Forge.",
+  "version": "${version}",
+  "mcversion": "${mcversion}",
+  "url": "",
+  "updateUrl": "",
+  "authorList": [],
+  "credits": "",
+  "logoFile": "",
+  "screenshots": [],
+  "dependencies": []
+}
+]
