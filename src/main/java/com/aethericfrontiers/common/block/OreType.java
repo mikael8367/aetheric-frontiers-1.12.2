@@ -8,7 +8,10 @@ public enum OreType implements IStringSerializable {
     OSMIUM(2, "osmium", 2, 7, 10, 52, 6),
     URANIUM(3, "uranium", 2, 4, 5, 28, 4),
     SILVER(4, "silver", 2, 5, 8, 36, 5),
-    LEAD(5, "lead", 1, 7, 6, 40, 6);
+    LEAD(5, "lead", 1, 7, 6, 40, 6),
+    NICKEL(6, "nickel", 2, 5, 8, 58, 6),
+    LITHIUM(7, "lithium", 2, 4, 6, 34, 5),
+    PLATINUM(8, "platinum", 3, 2, 5, 22, 4);
 
     private final int metadata;
     private final String name;
