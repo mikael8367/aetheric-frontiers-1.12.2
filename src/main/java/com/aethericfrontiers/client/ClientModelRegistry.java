@@ -46,6 +46,14 @@ public final class ClientModelRegistry {
         if (itemPipe != null) ModelLoader.setCustomModelResourceLocation(itemPipe, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":item_pipe", "inventory"));
         Item fluidPipe = Item.getItemFromBlock(ModBlocks.FLUID_PIPE);
         if (fluidPipe != null) ModelLoader.setCustomModelResourceLocation(fluidPipe, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":fluid_pipe", "inventory"));
+        Item reinforcedItemPipe = Item.getItemFromBlock(ModBlocks.ITEM_PIPE_REINFORCED);
+        if (reinforcedItemPipe != null) ModelLoader.setCustomModelResourceLocation(reinforcedItemPipe, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":item_pipe_reinforced", "inventory"));
+        Item advancedItemPipe = Item.getItemFromBlock(ModBlocks.ITEM_PIPE_ADVANCED);
+        if (advancedItemPipe != null) ModelLoader.setCustomModelResourceLocation(advancedItemPipe, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":item_pipe_advanced", "inventory"));
+        Item reinforcedFluidPipe = Item.getItemFromBlock(ModBlocks.FLUID_PIPE_REINFORCED);
+        if (reinforcedFluidPipe != null) ModelLoader.setCustomModelResourceLocation(reinforcedFluidPipe, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":fluid_pipe_reinforced", "inventory"));
+        Item advancedFluidPipe = Item.getItemFromBlock(ModBlocks.FLUID_PIPE_ADVANCED);
+        if (advancedFluidPipe != null) ModelLoader.setCustomModelResourceLocation(advancedFluidPipe, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":fluid_pipe_advanced", "inventory"));
         Item tankItem = Item.getItemFromBlock(com.aethericfrontiers.common.registry.ModBlocks.FLUID_TANK);
         for (int meta = 0; meta < 3; meta++) ModelLoader.setCustomModelResourceLocation(tankItem, meta,
                 new ModelResourceLocation(AethericFrontiers.MODID + ":fluid_tank_" + new String[]{"basic", "advanced", "industrial"}[meta], "inventory"));
