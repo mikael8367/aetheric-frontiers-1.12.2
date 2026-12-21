@@ -29,7 +29,9 @@ public final class ModRegistry {
     @SubscribeEvent
     public static void registerItems(RegistryEvent.Register<net.minecraft.item.Item> event) {
         event.getRegistry().registerAll(ModItems.AETHERIC_CRYSTAL, ModItems.IRON_DUST,
-                ModItems.GOLD_DUST, ModItems.AETHERIUM_INGOT, ModItems.STEEL_INGOT);
+                ModItems.GOLD_DUST, ModItems.AETHERIUM_INGOT, ModItems.STEEL_INGOT,
+                ModItems.NICKEL_DUST, ModItems.LITHIUM_DUST, ModItems.PLATINUM_DUST,
+                ModItems.NICKEL_INGOT, ModItems.LITHIUM_INGOT, ModItems.PLATINUM_INGOT);
         event.getRegistry().register(new ItemBlock(ModBlocks.CONFLUX_CORE)
                 .setRegistryName(ModBlocks.CONFLUX_CORE.getRegistryName()).setCreativeTab(ModItems.MACHINES_TAB));
         event.getRegistry().register(new ItemBlock(ModBlocks.INDUSTRIAL_CRUSHER)
