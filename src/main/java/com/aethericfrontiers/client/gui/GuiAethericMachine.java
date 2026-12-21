@@ -43,7 +43,8 @@ public final class GuiAethericMachine extends GuiContainer {
             TileEntityIndustrialMachine industrial = (TileEntityIndustrialMachine) machine;
             fontRenderer.drawString("FE " + industrial.getEnergyStored() + " / " + industrial.getEnergyCapacity(),
                     8, 62, 0x73DDE5);
-            if ((industrial.getMachineType() == IndustrialMachineType.FLUID_EXTRACTOR\n                    || industrial.getMachineType() == IndustrialMachineType.ELECTRIC_PUMP)) {
+            if ((industrial.getMachineType() == IndustrialMachineType.FLUID_EXTRACTOR
+                    || industrial.getMachineType() == IndustrialMachineType.ELECTRIC_PUMP)) {
                 fontRenderer.drawString("Fluido " + industrial.getFluidAmount() + " / "
                         + industrial.getFluidCapacity() + " mB", 8, 72, 0x63BFEA);
             }
@@ -73,7 +74,8 @@ public final class GuiAethericMachine extends GuiContainer {
             fillColor = 0xFF9D6BFF;
         } else if (machine instanceof TileEntityIndustrialMachine) {
             TileEntityIndustrialMachine industrial = (TileEntityIndustrialMachine) machine;
-            if (industrial.getMachineType() == IndustrialMachineType.FLUID_EXTRACTOR\n                    || industrial.getMachineType() == IndustrialMachineType.ELECTRIC_PUMP) {
+            if (industrial.getMachineType() == IndustrialMachineType.FLUID_EXTRACTOR
+                    || industrial.getMachineType() == IndustrialMachineType.ELECTRIC_PUMP) {
                 progress = industrial.getFluidAmount();
                 maximum = industrial.getFluidCapacity();
                 fillColor = 0xFF4BAFE5;
