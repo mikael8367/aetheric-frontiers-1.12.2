@@ -16,7 +16,7 @@ public final class AethericOverworldBiomes {
             "aetheric_forest", 0.78F, 0.88F, Blocks.GRASS.getDefaultState(),
             Blocks.DIRT.getDefaultState(), 0.18F, 0.28F, 0x65B987, 0x5BCB8C, 0x75BFE8);
     public static final Biome CRYSTAL_HIGHLANDS = new AethericBiome(
-            "crystal_highlands", 0.12F, 0.25F, Blocks.GRASS.getDefaultState(),
+            "crystal_highlands", 0.2F, 0.25F, Blocks.GRASS.getDefaultState(),
             Blocks.STONE.getDefaultState(), 1.25F, 0.48F, 0x91AFC9, 0xB5D5E8, 0xA6C9F0);
     public static final Biome ASHEN_WASTES = new AethericBiome(
             "ashen_wastes", 1.65F, 0.0F, Blocks.SAND.getStateFromMeta(1),

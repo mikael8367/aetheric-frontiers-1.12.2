@@ -1,31 +1,31 @@
 {
   "variants": {
     "type=copper": {
-      "model": "aethericfrontiers:copper_ore"
+      "model": "aethericfrontiers:block/copper_ore"
     },
     "type=tin": {
-      "model": "aethericfrontiers:tin_ore"
+      "model": "aethericfrontiers:block/tin_ore"
     },
     "type=osmium": {
-      "model": "aethericfrontiers:osmium_ore"
+      "model": "aethericfrontiers:block/osmium_ore"
     },
     "type=uranium": {
-      "model": "aethericfrontiers:uranium_ore"
+      "model": "aethericfrontiers:block/uranium_ore"
     },
     "type=silver": {
-      "model": "aethericfrontiers:silver_ore"
+      "model": "aethericfrontiers:block/silver_ore"
     },
     "type=lead": {
-      "model": "aethericfrontiers:lead_ore"
+      "model": "aethericfrontiers:block/lead_ore"
     },
     "type=nickel": {
-      "model": "aethericfrontiers:nickel_ore"
+      "model": "aethericfrontiers:block/nickel_ore"
     },
     "type=lithium": {
-      "model": "aethericfrontiers:lithium_ore"
+      "model": "aethericfrontiers:block/lithium_ore"
     },
     "type=platinum": {
-      "model": "aethericfrontiers:platinum_ore"
+      "model": "aethericfrontiers:block/platinum_ore"
     }
   }
 }
