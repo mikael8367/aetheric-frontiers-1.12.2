@@ -2,6 +2,8 @@ package com.aethericfrontiers.common.worldgen;
 
 import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
+import com.aethericfrontiers.testutil.MinecraftTestBootstrap;
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.util.Random;
@@ -11,6 +13,11 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class WorldGenAethericStructuresTest {
+    @BeforeClass
+    public static void bootstrapMinecraft() {
+        MinecraftTestBootstrap.bootstrap();
+    }
+
     @Test
     public void everyCandidateFootprintRemainsInsideItsSourceChunk() {
         for (int chunkX = -12; chunkX <= 12; chunkX++) {

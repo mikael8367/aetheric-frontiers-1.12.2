@@ -3,10 +3,10 @@ package com.aethericfrontiers.common.tile;
 import com.aethericfrontiers.common.capability.ArcaneEnergyStorage;
 import com.aethericfrontiers.common.block.IndustrialMachineType;
 import com.aethericfrontiers.common.magic.MagicMachineRecipes;
+import com.aethericfrontiers.testutil.MinecraftTestBootstrap;
 import com.aethericfrontiers.common.magic.block.MagicBlocks;
 import com.aethericfrontiers.common.magic.item.MagicItems;
 import com.aethericfrontiers.common.magic.tile.TileEntityMagicMachine;
-import net.minecraft.init.Bootstrap;
 import net.minecraft.init.Items;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
@@ -25,7 +25,7 @@ import static org.junit.Assert.assertNotNull;
 public class TileEntityPersistenceTest {
     @BeforeClass
     public static void bootstrapRegistries() {
-        Bootstrap.register();
+        MinecraftTestBootstrap.bootstrap();
         GameRegistry.registerTileEntity(TileEntityConfluxCore.class,
                 new ResourceLocation("minecraft", "test_conflux_core"));
         GameRegistry.registerTileEntity(TileEntityIndustrialCrusher.class,
