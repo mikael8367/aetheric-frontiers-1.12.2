@@ -15,7 +15,8 @@ public class GuiGenerator extends GuiContainer {
             "tile.aethericfrontiers.generator.solar_panel.name",
             "tile.aethericfrontiers.generator.coal_generator.name",
             "tile.aethericfrontiers.generator.combustion_generator.name",
-            "tile.aethericfrontiers.generator.hydro_generator.name"
+            "tile.aethericfrontiers.generator.hydro_generator.name",
+            "tile.aethericfrontiers.generator.nuclear_reactor.name"
     };
     private final TileEntityGenerator generator;
     private final ContainerGenerator container;
@@ -36,6 +37,10 @@ public class GuiGenerator extends GuiContainer {
         fontRenderer.drawString(container.getDisplayedEnergyPercent() + "%", 105, 65, 0x404040);
         if (generator.isFuelGenerator()) {
             fontRenderer.drawString("Combustivel", 8, 40, 0x404040);
+            if (generator.isNuclearReactor()) {
+                fontRenderer.drawString("Calor: " + generator.getNuclearHeatPercent() + "%", 8, 72, 0xA04020);
+                if (generator.isNuclearTripped()) fontRenderer.drawString("Protecao termica ativa", 8, 82, 0xAA2020);
+            }
         } else {
             fontRenderer.drawString("Geracao", 8, 42, 0x404040);
             fontRenderer.drawString("Max. " + generator.getProductionRate() + " J/t", 8, 53, 0x404040);

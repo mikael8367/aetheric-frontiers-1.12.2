@@ -20,13 +20,17 @@ import net.minecraftforge.items.ItemStackHandler;
 public class TileEntityGenerator extends TileEntity implements ITickable,
         IStrictEnergyAcceptor, IStrictEnergyOutputter, IStrictEnergyStorage {
     private static final double CAPACITY = 100000.0D;
+    private static final double NUCLEAR_CAPACITY = 2000000.0D;
     private static final double MAX_OUTPUT_PER_TICK = 256.0D;
-    private static final int[] OUTPUT = {8, 5, 20, 30, 6};
+    private static final double NUCLEAR_MAX_OUTPUT_PER_TICK = 512.0D;
+    private static final int[] OUTPUT = {8, 5, 20, 30, 6, 512};
     private int generatorType;
     private double energy;
     private int burnTime;
     private int totalBurnTime;
     private int dirtyTicks;
+    private int nuclearHeat;
+    private boolean nuclearTripped;
 
     private final ItemStackHandler inventory = new ItemStackHandler(1) {
         @Override protected void onContentsChanged(int slot) { markDirty(); }
@@ -34,24 +38,45 @@ public class TileEntityGenerator extends TileEntity implements ITickable,
     };
 
     public TileEntityGenerator() { this(0); }
-    public TileEntityGenerator(int type) { generatorType = Math.max(0, Math.min(4, type)); }
+    public TileEntityGenerator(int type) { generatorType = Math.max(0, Math.min(5, type)); }
 
     private boolean isFuel(ItemStack stack) {
         if (stack.isEmpty()) return false;
         if (generatorType == GeneratorType.COAL.ordinal())
             return stack.getItem() == Items.COAL && stack.getMetadata() <= 1;
+        if (generatorType == GeneratorType.NUCLEAR.ordinal()) return stack.getItem() == com.aethericfrontiers.common.registry.ModItems.AETHERIUM_INGOT;
         return generatorType == GeneratorType.COMBUSTION.ordinal()
                 && TileEntityFurnace.getItemBurnTime(stack) > 0;
     }
 
     @Override public void update() {
         if (world == null || world.isRemote || isInvalid()) return;
-        int produced = energy < CAPACITY ? getProduction() : 0;
-        if (produced > 0) energy = Math.min(CAPACITY, energy + produced);
-        if (produced > 0 && ++dirtyTicks >= 20) {
+        int produced = generatorType == GeneratorType.NUCLEAR.ordinal()
+                ? tickNuclearReactor(energy < getMaxEnergy())
+                : (energy < getMaxEnergy() ? getProduction() : 0);
+        if (produced > 0) energy = Math.min(getMaxEnergy(), energy + produced);
+        if ((produced > 0 || generatorType == GeneratorType.NUCLEAR.ordinal()) && ++dirtyTicks >= 20) {
             dirtyTicks = 0;
             markDirty();
         }
+    }
+
+    private int tickNuclearReactor(boolean allowProduction) {
+        boolean cooled = false;
+        for (EnumFacing side : EnumFacing.values()) {
+            if (world.getBlockState(pos.offset(side)).getMaterial() == Material.WATER) { cooled = true; break; }
+        }
+        if (cooled) nuclearHeat = Math.max(0, nuclearHeat - 5);
+        else if (burnTime > 0) nuclearHeat = Math.min(1000, nuclearHeat + 2);
+        else nuclearHeat = Math.max(0, nuclearHeat - 1);
+        if (nuclearHeat >= 900) nuclearTripped = true;
+        if (nuclearTripped) { if (nuclearHeat <= 250) nuclearTripped = false; return 0; }
+        if (!allowProduction) return 0;
+        if (burnTime <= 0 && inventory.getStackInSlot(0).getItem() == com.aethericfrontiers.common.registry.ModItems.AETHERIUM_INGOT) {
+            inventory.extractItem(0, 1, false); burnTime = 12000; totalBurnTime = 12000; markDirty();
+        }
+        if (burnTime > 0) { burnTime--; return OUTPUT[GeneratorType.NUCLEAR.ordinal()]; }
+        return 0;
     }
 
     private int getProduction() {
@@ -104,7 +129,10 @@ public class TileEntityGenerator extends TileEntity implements ITickable,
     }
 
     public IItemHandler getInventory() { return inventory; }
-    public boolean isFuelGenerator() { return generatorType == GeneratorType.COAL.ordinal() || generatorType == GeneratorType.COMBUSTION.ordinal(); }
+    public boolean isFuelGenerator() { return generatorType == GeneratorType.COAL.ordinal() || generatorType == GeneratorType.COMBUSTION.ordinal() || generatorType == GeneratorType.NUCLEAR.ordinal(); }
+    public boolean isNuclearReactor() { return generatorType == GeneratorType.NUCLEAR.ordinal(); }
+    public int getNuclearHeatPercent() { return Math.max(0, Math.min(100, nuclearHeat / 10)); }
+    public boolean isNuclearTripped() { return nuclearTripped; }
     public int getGeneratorType() { return generatorType; }
     public int getBurnTime() { return burnTime; }
     public int getTotalBurnTime() { return totalBurnTime; }
@@ -115,6 +143,7 @@ public class TileEntityGenerator extends TileEntity implements ITickable,
             case 2: return OUTPUT[2];
             case 3: return OUTPUT[3];
             case 4: return OUTPUT[4];
+            case 5: return OUTPUT[5];
             default: return 0;
         }
     }
@@ -127,7 +156,8 @@ public class TileEntityGenerator extends TileEntity implements ITickable,
     @Override public boolean canOutputEnergy(EnumFacing side) { return side != null; }
     @Override public double pullEnergy(EnumFacing side, double amount, boolean simulate) {
         if (side == null || amount <= 0) return 0;
-        double extracted = Math.min(energy, Math.min(amount, MAX_OUTPUT_PER_TICK));
+        double limit = isNuclearReactor() ? NUCLEAR_MAX_OUTPUT_PER_TICK : MAX_OUTPUT_PER_TICK;
+        double extracted = Math.min(energy, Math.min(amount, limit));
         if (!simulate && extracted > 0) { energy -= extracted; markDirty(); }
         return extracted;
     }
@@ -135,10 +165,10 @@ public class TileEntityGenerator extends TileEntity implements ITickable,
     @Override public double acceptEnergy(EnumFacing side, double amount, boolean simulate) { return 0; }
     @Override public double getEnergy() { return energy; }
     @Override public void setEnergy(double value) {
-        energy = Math.max(0, Math.min(CAPACITY, value));
+        energy = Math.max(0, Math.min(getMaxEnergy(), value));
         markDirty();
     }
-    @Override public double getMaxEnergy() { return CAPACITY; }
+    @Override public double getMaxEnergy() { return isNuclearReactor() ? NUCLEAR_CAPACITY : CAPACITY; }
 
     @Override public boolean hasCapability(net.minecraftforge.common.capabilities.Capability<?> capability,
                                           EnumFacing facing) {
@@ -165,13 +195,17 @@ public class TileEntityGenerator extends TileEntity implements ITickable,
         compound.setDouble("Energy", energy);
         compound.setInteger("BurnTime", burnTime);
         compound.setInteger("TotalBurnTime", totalBurnTime);
+        compound.setInteger("NuclearHeat", nuclearHeat);
+        compound.setBoolean("NuclearTripped", nuclearTripped);
         compound.setTag("Inventory", inventory.serializeNBT());
         return super.writeToNBT(compound);
     }
     @Override public void readFromNBT(NBTTagCompound compound) {
         super.readFromNBT(compound);
-        generatorType = Math.max(0, Math.min(4, compound.getInteger("GeneratorType")));
-        energy = Math.max(0, Math.min(CAPACITY, compound.getDouble("Energy")));
+        generatorType = Math.max(0, Math.min(5, compound.getInteger("GeneratorType")));
+        energy = Math.max(0, Math.min(getMaxEnergy(), compound.getDouble("Energy")));
+        nuclearHeat = Math.max(0, Math.min(1000, compound.getInteger("NuclearHeat")));
+        nuclearTripped = compound.getBoolean("NuclearTripped");
         burnTime = Math.max(0, compound.getInteger("BurnTime"));
         totalBurnTime = Math.max(0, compound.getInteger("TotalBurnTime"));
         if (compound.hasKey("Inventory")) inventory.deserializeNBT(compound.getCompoundTag("Inventory"));

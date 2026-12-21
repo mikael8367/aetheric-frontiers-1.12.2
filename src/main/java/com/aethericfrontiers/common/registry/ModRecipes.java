@@ -1,6 +1,7 @@
 package com.aethericfrontiers.common.registry;
 
 import com.aethericfrontiers.AethericFrontiers;
+import com.aethericfrontiers.common.block.IndustrialMachineType;
 import com.aethericfrontiers.common.recipe.MachineRecipes;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -11,13 +12,10 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 public final class ModRecipes {
     private static boolean registered;
 
-    private ModRecipes() {
-    }
+    private ModRecipes() { }
 
     public static void register() {
-        if (registered) {
-            return;
-        }
+        if (registered) return;
         MachineRecipes.registerDefaults();
 
         shaped("aetheric_crystal", new ItemStack(ModItems.AETHERIC_CRYSTAL),
@@ -29,9 +27,34 @@ public final class ModRecipes {
         shaped("arcane_altar", new ItemStack(ModBlocks.ARCANE_ALTAR),
                 "OEO", "OCO", "OOO", 'O', Blocks.OBSIDIAN, 'E', Items.ENDER_PEARL, 'C', ModItems.AETHERIC_CRYSTAL);
 
+        shaped("industrial_compressor", machine(IndustrialMachineType.COMPRESSOR),
+                "III", "IPI", "IRI", 'I', Items.IRON_INGOT, 'P', Blocks.PISTON, 'R', Items.REDSTONE);
+        shaped("industrial_alloy_smelter", machine(IndustrialMachineType.ALLOY_SMELTER),
+                "IGI", "IFI", "IRI", 'I', Items.IRON_INGOT, 'G', Items.GOLD_INGOT, 'F', Blocks.FURNACE, 'R', Items.REDSTONE);
+        shaped("advanced_furnace", machine(IndustrialMachineType.ADVANCED_FURNACE),
+                "III", "IFI", "IRI", 'I', Items.IRON_INGOT, 'F', Blocks.FURNACE, 'R', Blocks.REDSTONE_BLOCK);
+        shaped("fluid_extractor", machine(IndustrialMachineType.FLUID_EXTRACTOR),
+                "IPI", "BFB", "IRI", 'I', Items.IRON_INGOT, 'P', Blocks.PISTON, 'B', Items.BUCKET, 'F', Blocks.FURNACE, 'R', Items.REDSTONE);
+        shaped("industrial_recycler", machine(IndustrialMachineType.RECYCLER),
+                "IHI", "ICI", "IRI", 'I', Items.IRON_INGOT, 'H', Blocks.HOPPER, 'C', Blocks.CHEST, 'R', Items.REDSTONE);
+        shaped("automated_miner", machine(IndustrialMachineType.AUTOMATED_MINER),
+                "IDI", "PDP", "IRI", 'I', Items.IRON_INGOT, 'D', Items.DIAMOND_PICKAXE, 'P', Blocks.PISTON, 'R', Blocks.REDSTONE_BLOCK);
+        shaped("energy_bank", machine(IndustrialMachineType.ENERGY_BANK),
+                "RGR", "GCG", "RGR", 'R', Blocks.REDSTONE_BLOCK, 'G', Items.GOLD_INGOT, 'C', ModItems.AETHERIC_CRYSTAL);
+        shaped("electric_sawmill", machine(IndustrialMachineType.SAWMILL),
+                "III", "GPG", "IRI", 'I', Items.IRON_INGOT, 'G', Blocks.GLASS, 'P', Blocks.PISTON, 'R', Items.REDSTONE);
+        shaped("induction_furnace", machine(IndustrialMachineType.INDUCTION_FURNACE),
+                "IGI", "IFI", "IRI", 'I', Items.IRON_INGOT, 'G', Items.GOLD_INGOT, 'F', Blocks.FURNACE, 'R', Blocks.REDSTONE_BLOCK);
+        shaped("electric_pump", machine(IndustrialMachineType.ELECTRIC_PUMP),
+                "IBI", "PFP", "IRI", 'I', Items.IRON_INGOT, 'B', Items.BUCKET, 'P', Blocks.PISTON, 'F', Blocks.FURNACE, 'R', Items.REDSTONE);
+
         GameRegistry.addSmelting(ModItems.IRON_DUST, new ItemStack(Items.IRON_INGOT), 0.7F);
         GameRegistry.addSmelting(ModItems.GOLD_DUST, new ItemStack(Items.GOLD_INGOT), 0.7F);
         registered = true;
+    }
+
+    private static ItemStack machine(IndustrialMachineType type) {
+        return new ItemStack(ModBlocks.INDUSTRIAL_MACHINE, 1, type.getMetadata());
     }
 
     private static void shaped(String name, ItemStack output, Object... recipe) {

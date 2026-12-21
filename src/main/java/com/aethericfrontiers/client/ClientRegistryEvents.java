@@ -1,6 +1,7 @@
 package com.aethericfrontiers.client;
 
 import com.aethericfrontiers.AethericFrontiers;
+import com.aethericfrontiers.common.block.IndustrialMachineType;
 import com.aethericfrontiers.common.magic.MagicSpellSystem;
 import com.aethericfrontiers.common.magic.block.MagicBlocks;
 import com.aethericfrontiers.common.magic.item.MagicItems;
@@ -18,7 +19,7 @@ import net.minecraftforge.fml.relauncher.Side;
 
 @Mod.EventBusSubscriber(modid = AethericFrontiers.MODID, value = Side.CLIENT)
 public final class ClientRegistryEvents {
-    private ClientRegistryEvents() {}
+    private ClientRegistryEvents() { }
 
     @SubscribeEvent
     public static void registerModels(ModelRegistryEvent event) {
@@ -26,16 +27,27 @@ public final class ClientRegistryEvents {
         register(ModItems.IRON_DUST);
         register(ModItems.GOLD_DUST);
         register(ModItems.AETHERIUM_INGOT);
+        register(ModItems.STEEL_INGOT);
         registerBlock(ModBlocks.CONFLUX_CORE);
         registerBlock(ModBlocks.INDUSTRIAL_CRUSHER);
         registerBlock(ModBlocks.ARCANE_ALTAR);
+
+        Item industrialMachines = Item.getItemFromBlock(ModBlocks.INDUSTRIAL_MACHINE);
+        for (IndustrialMachineType type : IndustrialMachineType.values()) {
+            ModelLoader.setCustomModelResourceLocation(industrialMachines, type.getMetadata(),
+                    new ModelResourceLocation(AethericFrontiers.MODID + ":" + type.getName(), "inventory"));
+        }
+
         for (Item item : MagicItems.all()) {
             if (item == MagicItems.RUNES) {
                 for (MagicSpellSystem.SpellType spell : MagicSpellSystem.SpellType.values()) {
                     ModelLoader.setCustomModelResourceLocation(item, spell.getId(),
-                            new ModelResourceLocation(AethericFrontiers.MODID + ":magic_rune_" + spell.getKey(), "inventory"));
+                            new ModelResourceLocation(AethericFrontiers.MODID + ":magic_rune_"
+                                    + spell.getKey(), "inventory"));
                 }
-            } else register(item);
+            } else {
+                register(item);
+            }
         }
         registerVariants(MagicBlocks.MAGIC_ORE, MagicBlocks.OreKind.values().length, true);
         registerVariants(MagicBlocks.MAGIC_MACHINE, MagicBlocks.MachineKind.values().length, false);
@@ -50,8 +62,10 @@ public final class ClientRegistryEvents {
 
     private static void registerBlock(Block block) {
         Item item = Item.getItemFromBlock(block);
-        if (item instanceof ItemBlock) ModelLoader.setCustomModelResourceLocation(item, 0,
-                new ModelResourceLocation(block.getRegistryName(), "inventory"));
+        if (item instanceof ItemBlock) {
+            ModelLoader.setCustomModelResourceLocation(item, 0,
+                    new ModelResourceLocation(block.getRegistryName(), "inventory"));
+        }
     }
 
     private static void registerVariants(Block block, int count, boolean ore) {
@@ -60,7 +74,8 @@ public final class ClientRegistryEvents {
         for (int meta = 0; meta < count; meta++) {
             String variant = ore ? "type=" + MagicBlocks.OreKind.byMeta(meta).getName()
                     : "type=" + MagicBlocks.MachineKind.byMeta(meta).getName();
-            ModelLoader.setCustomModelResourceLocation(item, meta, new ModelResourceLocation(block.getRegistryName(), variant));
+            ModelLoader.setCustomModelResourceLocation(item, meta,
+                    new ModelResourceLocation(block.getRegistryName(), variant));
         }
     }
 }

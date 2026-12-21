@@ -67,7 +67,8 @@ public class BlockGenerator extends Block {
 
     public enum GeneratorType implements IStringSerializable {
         WIND("wind_turbine"), SOLAR("solar_panel"), COAL("coal_generator"),
-        COMBUSTION("combustion_generator"), HYDRO("hydro_generator");
+        COMBUSTION("combustion_generator"), HYDRO("hydro_generator"),
+        NUCLEAR("nuclear_reactor");
         private final String name;
         GeneratorType(String name) { this.name = name; }
         @Override public String getName() { return name; }
