@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "DGD",
+    "GPG",
+    "DGD"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "P": {
+      "item": "aethericfrontiers:fluid_pipe_reinforced"
+    }
+  },
+  "result": {
+    "item": "aethericfrontiers:fluid_pipe_advanced",
+    "count": 8
+  }
+}
