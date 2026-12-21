@@ -38,6 +38,12 @@ public final class ModItems {
     public static final Item URANIUM_INGOT = item("uranium_ingot");
     public static final Item SILVER_INGOT = item("silver_ingot");
     public static final Item LEAD_INGOT = item("lead_ingot");
+    public static final Item NICKEL_DUST = item("nickel_dust");
+    public static final Item LITHIUM_DUST = item("lithium_dust");
+    public static final Item PLATINUM_DUST = item("platinum_dust");
+    public static final Item NICKEL_INGOT = item("nickel_ingot");
+    public static final Item LITHIUM_INGOT = item("lithium_ingot");
+    public static final Item PLATINUM_INGOT = item("platinum_ingot");
 
     private ModItems() { }
 
