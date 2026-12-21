@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:blocks/iron_block",
+    "side": "minecraft:blocks/iron_block",
+    "top": "minecraft:blocks/obsidian",
+    "detail": "minecraft:blocks/redstone_block"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "down": {"texture": "#top"},
+        "up": {"texture": "#top"},
+        "north": {"texture": "#side"},
+        "south": {"texture": "#side"},
+        "west": {"texture": "#side"},
+        "east": {"texture": "#side"}
+      }
+    },
+    {
+      "from": [2, 2, 0],
+      "to": [14, 14, 1],
+      "faces": {"north": {"texture": "#detail"}, "south": {"texture": "#detail"}}
+    },
+    {
+      "from": [2, 2, 15],
+      "to": [14, 14, 16],
+      "faces": {"north": {"texture": "#detail"}, "south": {"texture": "#detail"}}
+    },
+    {
+      "from": [0, 2, 2],
+      "to": [1, 14, 14],
+      "faces": {"west": {"texture": "#detail"}, "east": {"texture": "#detail"}}
+    },
+    {
+      "from": [15, 2, 2],
+      "to": [16, 14, 14],
+      "faces": {"west": {"texture": "#detail"}, "east": {"texture": "#detail"}}
+    }
+  ]
+}

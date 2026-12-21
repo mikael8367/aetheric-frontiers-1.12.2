@@ -41,3 +41,4 @@ container.aethericfrontiers.sawmill=Serra Elétrica
 container.aethericfrontiers.induction_furnace=Fornalha de Indução
 container.aethericfrontiers.electric_pump=Bomba Elétrica
 tile.aethericfrontiers.generator.nuclear_reactor.name=Reator Nuclear
+tile.aethericfrontiers.reactor_casing.name=Blindagem do Reator

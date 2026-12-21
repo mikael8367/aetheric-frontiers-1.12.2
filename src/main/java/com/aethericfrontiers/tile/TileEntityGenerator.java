@@ -1,6 +1,7 @@
 package com.aethericfrontiers.tile;
 
 import com.aethericfrontiers.block.BlockGenerator.GeneratorType;
+import com.aethericfrontiers.block.ModBlocks;
 import mekanism.api.energy.IStrictEnergyAcceptor;
 import mekanism.api.energy.IStrictEnergyOutputter;
 import mekanism.api.energy.IStrictEnergyStorage;
@@ -52,7 +53,7 @@ public class TileEntityGenerator extends TileEntity implements ITickable,
     @Override public void update() {
         if (world == null || world.isRemote || isInvalid()) return;
         int produced = generatorType == GeneratorType.NUCLEAR.ordinal()
-                ? tickNuclearReactor(energy < getMaxEnergy())
+                ? (isNuclearStructureFormed() ? tickNuclearReactor(energy < getMaxEnergy()) : 0)
                 : (energy < getMaxEnergy() ? getProduction() : 0);
         if (produced > 0) energy = Math.min(getMaxEnergy(), energy + produced);
         if ((produced > 0 || generatorType == GeneratorType.NUCLEAR.ordinal()) && ++dirtyTicks >= 20) {
@@ -63,8 +64,11 @@ public class TileEntityGenerator extends TileEntity implements ITickable,
 
     private int tickNuclearReactor(boolean allowProduction) {
         boolean cooled = false;
-        for (EnumFacing side : EnumFacing.values()) {
-            if (world.getBlockState(pos.offset(side)).getMaterial() == Material.WATER) { cooled = true; break; }
+        for (int y = 1; y <= 3; y++) {
+            if (world.getBlockState(pos.add(0, y, 1)).getMaterial() == Material.WATER) {
+                cooled = true;
+                break;
+            }
         }
         if (cooled) nuclearHeat = Math.max(0, nuclearHeat - 5);
         else if (burnTime > 0) nuclearHeat = Math.min(1000, nuclearHeat + 2);
@@ -131,6 +135,28 @@ public class TileEntityGenerator extends TileEntity implements ITickable,
     public IItemHandler getInventory() { return inventory; }
     public boolean isFuelGenerator() { return generatorType == GeneratorType.COAL.ordinal() || generatorType == GeneratorType.COMBUSTION.ordinal() || generatorType == GeneratorType.NUCLEAR.ordinal(); }
     public boolean isNuclearReactor() { return generatorType == GeneratorType.NUCLEAR.ordinal(); }
+
+    /**
+     * Controller is the front-center block at the bottom of a 3x5x3 reactor.
+     * The remaining 41 shell positions must all contain dedicated reactor casing.
+     * The 1x3x1 inner column is intentionally left open for coolant.
+     */
+    public boolean isNuclearStructureFormed() {
+        if (!isNuclearReactor() || world == null || pos == null) return false;
+        for (int y = 0; y < 5; y++) {
+            for (int z = 0; z < 3; z++) {
+                for (int x = -1; x <= 1; x++) {
+                    boolean shell = x == -1 || x == 1 || z == 0 || z == 2 || y == 0 || y == 4;
+                    if (!shell) continue;
+                    if (x == 0 && y == 0 && z == 0) continue;
+                    if (world.getBlockState(pos.add(x, y, z)).getBlock() != ModBlocks.REACTOR_CASING)
+                        return false;
+                }
+            }
+        }
+        return true;
+    }
+
     public int getNuclearHeatPercent() { return Math.max(0, Math.min(100, nuclearHeat / 10)); }
     public boolean isNuclearTripped() { return nuclearTripped; }
     public int getGeneratorType() { return generatorType; }
@@ -153,9 +179,9 @@ public class TileEntityGenerator extends TileEntity implements ITickable,
         return stack;
     }
 
-    @Override public boolean canOutputEnergy(EnumFacing side) { return side != null; }
+    @Override public boolean canOutputEnergy(EnumFacing side) { return side != null && (!isNuclearReactor() || isNuclearStructureFormed()); }
     @Override public double pullEnergy(EnumFacing side, double amount, boolean simulate) {
-        if (side == null || amount <= 0) return 0;
+        if (side == null || amount <= 0 || (isNuclearReactor() && !isNuclearStructureFormed())) return 0;
         double limit = isNuclearReactor() ? NUCLEAR_MAX_OUTPUT_PER_TICK : MAX_OUTPUT_PER_TICK;
         double extracted = Math.min(energy, Math.min(amount, limit));
         if (!simulate && extracted > 0) { energy -= extracted; markDirty(); }

@@ -1,7 +1,6 @@
 package com.aethericfrontiers.block;
 
 import com.aethericfrontiers.AethericFrontiers;
-import com.aethericfrontiers.creative.ModCreativeTabs;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
@@ -14,6 +13,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 public final class ModBlocks {
     public static BlockGenerator GENERATOR;
     public static BlockCable ENERGY_CABLE;
+    public static BlockReactorCasing REACTOR_CASING;
 
     private ModBlocks() {}
 
@@ -21,8 +21,10 @@ public final class ModBlocks {
     public static void registerBlocks(RegistryEvent.Register<Block> event) {
         GENERATOR = new BlockGenerator();
         ENERGY_CABLE = new BlockCable();
+        REACTOR_CASING = new BlockReactorCasing();
         event.getRegistry().register(GENERATOR);
         event.getRegistry().register(ENERGY_CABLE);
+        event.getRegistry().register(REACTOR_CASING);
     }
 
     @SubscribeEvent
@@ -48,6 +50,11 @@ public final class ModBlocks {
             ItemBlock cableItem = new ItemBlock(ENERGY_CABLE);
             cableItem.setRegistryName(ENERGY_CABLE.getRegistryName());
             event.getRegistry().register(cableItem);
+        }
+        if (REACTOR_CASING != null) {
+            ItemBlock casingItem = new ItemBlock(REACTOR_CASING);
+            casingItem.setRegistryName(REACTOR_CASING.getRegistryName());
+            event.getRegistry().register(casingItem);
         }
     }
 }
