@@ -1,15 +1,22 @@
 package com.aethericfrontiers.client;
 
-import com.aethericfrontiers.AethericFrontiers;
 import com.aethericfrontiers.container.ContainerGenerator;
 import com.aethericfrontiers.tile.TileEntityGenerator;
 import net.minecraft.client.gui.inventory.GuiContainer;
+import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.util.ResourceLocation;
 
 public class GuiGenerator extends GuiContainer {
     private static final ResourceLocation FURNACE_TEXTURE =
             new ResourceLocation("textures/gui/container/furnace.png");
+    private static final String[] NAME_KEYS = {
+            "tile.aethericfrontiers.generator.wind_turbine.name",
+            "tile.aethericfrontiers.generator.solar_panel.name",
+            "tile.aethericfrontiers.generator.coal_generator.name",
+            "tile.aethericfrontiers.generator.combustion_generator.name",
+            "tile.aethericfrontiers.generator.hydro_generator.name"
+    };
     private final TileEntityGenerator generator;
     private final ContainerGenerator container;
 
@@ -22,7 +29,8 @@ public class GuiGenerator extends GuiContainer {
     }
 
     @Override protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-        String title = generator.getDisplayName();
+        int type = Math.max(0, Math.min(NAME_KEYS.length - 1, generator.getGeneratorType()));
+        String title = I18n.format(NAME_KEYS[type]);
         fontRenderer.drawString(title, xSize / 2 - fontRenderer.getStringWidth(title) / 2, 6, 0x404040);
         fontRenderer.drawString("Joules", 104, 18, 0x404040);
         fontRenderer.drawString(container.getDisplayedEnergyPercent() + "%", 105, 65, 0x404040);
@@ -30,7 +38,7 @@ public class GuiGenerator extends GuiContainer {
             fontRenderer.drawString("Combustivel", 8, 40, 0x404040);
         } else {
             fontRenderer.drawString("Geracao", 8, 42, 0x404040);
-            fontRenderer.drawString(generator.getProductionRate() + " J/t", 8, 53, 0x404040);
+            fontRenderer.drawString("Max. " + generator.getProductionRate() + " J/t", 8, 53, 0x404040);
         }
     }
 
@@ -40,7 +48,6 @@ public class GuiGenerator extends GuiContainer {
         int top = (height - ySize) / 2;
         drawTexturedModalRect(left, top, 0, 0, xSize, ySize);
 
-        // Vanilla-like energy meter: restrained frame, dark trough and green Joule fill.
         int barX = left + 106;
         int barY = top + 31;
         drawRect(barX - 1, barY - 1, barX + 13, barY + 31, 0xFF373737);
@@ -50,7 +57,7 @@ public class GuiGenerator extends GuiContainer {
 
         if (generator.isFuelGenerator()) {
             int burn = container.getDisplayedBurnPercent() * 13 / 100;
-            if (burn > 0) drawRect(left + 57, top + 54 + (13 - burn), left + 71, top + 67, 0xFFFFA033);
+            if (burn > 0) drawRect(left + 57, top + 37 + (13 - burn), left + 71, top + 50, 0xFFFFA033);
         }
     }
 }
