@@ -37,7 +37,7 @@ public final class ClientModelRegistry {
         for (int meta = 0; meta < 3; meta++) ModelLoader.setCustomModelResourceLocation(batteryItem, meta,
                 new ModelResourceLocation(AethericFrontiers.MODID + ":energy_battery_" + new String[]{"basic", "advanced", "elite"}[meta], "inventory"));
         Item basicCable = Item.getItemFromBlock(ModBlocks.ENERGY_CABLE);
-        if (basicCable != null) ModelLoader.setCustomModelResourceLocation(basicCable, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":energy_cable_basic", "inventory"));
+        if (basicCable != null) ModelLoader.setCustomModelResourceLocation(basicCable, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":energy_cable", "inventory"));
         Item reinforcedCable = Item.getItemFromBlock(ModBlocks.ENERGY_CABLE_REINFORCED);
         if (reinforcedCable != null) ModelLoader.setCustomModelResourceLocation(reinforcedCable, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":energy_cable_reinforced", "inventory"));
         Item advancedCable = Item.getItemFromBlock(ModBlocks.ENERGY_CABLE_ADVANCED);
