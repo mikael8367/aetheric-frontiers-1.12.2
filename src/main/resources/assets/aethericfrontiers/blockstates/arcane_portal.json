@@ -1,7 +1,7 @@
 {
   "variants": {
     "normal": {
-      "model": "aethericfrontiers:arcane_portal"
+      "model": "aethericfrontiers:block/arcane_portal"
     }
   }
 }

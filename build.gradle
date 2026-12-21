@@ -4,7 +4,7 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath 'net.minecraftforge.gradle:ForgeGradle:3.+'
+        classpath 'net.minecraftforge.gradle:ForgeGradle:3.0.197'
     }
 }
 apply plugin: 'net.minecraftforge.gradle'
@@ -58,6 +58,8 @@ processResources {
 }
 
 jar {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
     manifest {
         attributes([
             "Specification-Title": "aethericfrontiers",
@@ -65,12 +67,43 @@ jar {
             "Specification-Version": "1",
             "Implementation-Title": project.name,
             "Implementation-Version": "${version}",
-            "Implementation-Vendor": "Aetheric Frontiers",
-            "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+            "Implementation-Vendor": "Aetheric Frontiers"
         ])
     }
 }
 jar.finalizedBy('reobfJar')
+
+afterEvaluate {
+    tasks.getByName('reobfJar').doLast {
+        File archive = jar.archivePath
+        File temporary = new File(archive.parentFile, archive.name + '.normalized')
+        java.util.zip.ZipFile input = new java.util.zip.ZipFile(archive)
+        java.util.zip.ZipOutputStream output = new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(temporary))
+        output.setLevel(9)
+        try {
+            java.util.List entries = java.util.Collections.list(input.entries())
+            entries.sort { first, second -> first.name <=> second.name }
+            entries.each { source ->
+                java.util.zip.ZipEntry target = new java.util.zip.ZipEntry(source.name)
+                target.setTime(315532800000L)
+                output.putNextEntry(target)
+                if (!source.isDirectory()) {
+                    java.io.InputStream stream = input.getInputStream(source)
+                    byte[] buffer = new byte[8192]
+                    int count
+                    while ((count = stream.read(buffer)) != -1) output.write(buffer, 0, count)
+                    stream.close()
+                }
+                output.closeEntry()
+            }
+        } finally {
+            output.close()
+            input.close()
+        }
+        java.nio.file.Files.move(temporary.toPath(), archive.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    }
+}
 
 publishing {
     publications {

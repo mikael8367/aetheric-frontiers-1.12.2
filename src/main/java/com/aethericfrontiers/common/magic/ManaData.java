@@ -26,6 +26,7 @@ public final class ManaData implements IManaData {
     }
 
     @Override public long getUnlockedMask() { return unlockedMask; }
+    @Override public void setUnlockedMask(long mask) { unlockedMask = mask; }
     @Override public boolean isUnlocked(int spellId) {
         return spellId >= 0 && spellId < 63 && (unlockedMask & (1L << spellId)) != 0L;
     }
@@ -33,6 +34,7 @@ public final class ManaData implements IManaData {
         if (spellId >= 0 && spellId < 63) unlockedMask |= (1L << spellId);
     }
     @Override public int getMagicExperience() { return magicExperience; }
+    @Override public void setMagicExperience(int experience) { magicExperience = Math.max(0, experience); }
     @Override public void addMagicExperience(int amount) {
         if (amount > 0) magicExperience = Math.min(Integer.MAX_VALUE - amount, magicExperience) + amount;
     }

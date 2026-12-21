@@ -411,7 +411,7 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
         else existing.grow(result.getCount());
     }
 
-    private ProcessingRecipe findRecipe(IndustrialMachineType type, ItemStack first, ItemStack second) {
+    static ProcessingRecipe findRecipe(IndustrialMachineType type, ItemStack first, ItemStack second) {
         switch (type) {
             case COMPRESSOR:
                 if (is(first, Items.IRON_INGOT) && first.getCount() >= 9)
@@ -450,6 +450,15 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
             case ENERGIZED_SMELTER:
                 ItemStack ingot = getIngotFromDust(first);
                 if (ingot != null) return new ProcessingRecipe(1, 0, 1, ingot, 18, 50);
+                break;
+            case SAWMILL:
+                ItemStack planks = getSawmillOutput(first);
+                if (planks != null) return new ProcessingRecipe(1, 0, 1, planks, 10, 60);
+                break;
+            case INDUCTION_FURNACE:
+                ItemStack inductionSmelted = FurnaceRecipes.instance().getSmeltingResult(first);
+                if (inductionSmelted != null && !inductionSmelted.isEmpty())
+                    return new ProcessingRecipe(1, 0, 1, inductionSmelted.copy(), 24, 20);
                 break;
             default:
                 break;
@@ -676,7 +685,7 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
     @Override public void setEnergy(double value) { energy.setStored(value); markDirty(); }
     @Override public double getMaxEnergy() { return getEnergyCapacity(); }
 
-    private static final class ProcessingRecipe {
+    static final class ProcessingRecipe {
         private final int consumeFirst;
         private final int consumeSecond;
         private final int outputSlot;
@@ -693,5 +702,11 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
             this.energyPerTick = energyPerTick;
             this.processTicks = processTicks;
         }
+
+        ItemStack getOutput() { return output.copy(); }
+        int getOutputSlot() { return outputSlot; }
+        int getEnergyPerTick() { return energyPerTick; }
+        int getProcessTicks() { return processTicks; }
+        int getConsumeFirst() { return consumeFirst; }
     }
 }

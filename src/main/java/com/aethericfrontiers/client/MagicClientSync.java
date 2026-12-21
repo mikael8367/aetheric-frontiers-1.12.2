@@ -13,14 +13,18 @@ public final class MagicClientSync {
 
     private MagicClientSync() {}
 
-    public static void apply(final int mana, final int newCapacity, final int newExperience) {
+    public static void apply(final int mana, final int newCapacity, final int newExperience, final long unlockedMask) {
         Minecraft.getMinecraft().addScheduledTask(new Runnable() {
             @Override public void run() {
                 capacity = Math.max(0, newCapacity);
                 experience = Math.max(0, newExperience);
                 if (Minecraft.getMinecraft().player != null) {
                     IManaData data = ManaDataProvider.get(Minecraft.getMinecraft().player);
-                    if (data != null) data.setMana(Math.min(Math.max(0, mana), capacity));
+                    if (data != null) {
+                        data.setMana(Math.min(Math.max(0, mana), capacity));
+                        data.setMagicExperience(experience);
+                        data.setUnlockedMask(unlockedMask);
+                    }
                 }
             }
         });

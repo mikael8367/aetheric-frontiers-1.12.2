@@ -17,6 +17,11 @@ public final class ClientModelRegistry {
 
     @SubscribeEvent
     public static void registerModels(ModelRegistryEvent event) {
+        if (ModBlocks.ENERGY_CABLE != null) {
+            Item cableItem = Item.getItemFromBlock(ModBlocks.ENERGY_CABLE);
+            if (cableItem != null) ModelLoader.setCustomModelResourceLocation(cableItem, 0,
+                    new ModelResourceLocation(AethericFrontiers.MODID + ":energy_cable", "inventory"));
+        }
         if (ModBlocks.GENERATOR == null) return;
         Item casingItem = Item.getItemFromBlock(ModBlocks.REACTOR_CASING);
         if (casingItem != null) ModelLoader.setCustomModelResourceLocation(casingItem, 0,

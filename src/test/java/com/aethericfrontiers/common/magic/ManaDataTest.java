@@ -43,4 +43,24 @@ public class ManaDataTest {
         assertFalse(restored.isUnlocked(63));
         assertFalse(restored.isUnlocked(-1));
     }
+
+    @Test
+    public void synchronizedProgressionReplacesExperienceAndUnlockedMask() {
+        ManaData data = new ManaData();
+        data.addMagicExperience(100);
+        data.unlock(1);
+
+        long serverMask = (1L << 4) | (1L << 14);
+        data.setMagicExperience(359);
+        data.setUnlockedMask(serverMask);
+
+        assertEquals(359, data.getMagicExperience());
+        assertEquals(serverMask, data.getUnlockedMask());
+        assertTrue(data.isUnlocked(4));
+        assertTrue(data.isUnlocked(14));
+        assertFalse(data.isUnlocked(1));
+
+        data.setMagicExperience(-1);
+        assertEquals(0, data.getMagicExperience());
+    }
 }

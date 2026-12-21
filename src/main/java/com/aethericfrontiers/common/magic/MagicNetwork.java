@@ -20,6 +20,7 @@ public final class MagicNetwork {
 
     public static void sync(EntityPlayerMP player) {
         IManaData data = ManaDataProvider.get(player);
-        if (data != null) CHANNEL.sendTo(new MessageManaSync(data.getMana(), ManaDataProvider.capacity(player), data.getMagicExperience()), player);
+        if (data != null) CHANNEL.sendTo(new MessageManaSync(data.getMana(), ManaDataProvider.capacity(player),
+                data.getMagicExperience(), data.getUnlockedMask()), player);
     }
 }

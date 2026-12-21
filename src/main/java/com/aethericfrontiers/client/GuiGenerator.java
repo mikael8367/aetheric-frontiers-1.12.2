@@ -35,14 +35,14 @@ public class GuiGenerator extends GuiContainer {
         fontRenderer.drawString(title, xSize / 2 - fontRenderer.getStringWidth(title) / 2, 6, 0x404040);
         fontRenderer.drawString("Joules", 104, 18, 0x404040);
         fontRenderer.drawString(container.getDisplayedEnergyPercent() + "%", 105, 65, 0x404040);
-        if (generator.isNuclearReactor() && !generator.isNuclearStructureFormed()) {
+        if (generator.isNuclearReactor() && !container.isDisplayedNuclearStructureFormed()) {
             fontRenderer.drawString("Estrutura 3x5x3 incompleta", 8, 94, 0xAA2020);
         }
         if (generator.isFuelGenerator()) {
             fontRenderer.drawString("Combustivel", 8, 40, 0x404040);
             if (generator.isNuclearReactor()) {
-                fontRenderer.drawString("Calor: " + generator.getNuclearHeatPercent() + "%", 8, 72, 0xA04020);
-                if (generator.isNuclearTripped()) fontRenderer.drawString("Protecao termica ativa", 8, 82, 0xAA2020);
+                fontRenderer.drawString("Calor: " + container.getDisplayedNuclearHeatPercent() + "%", 8, 72, 0xA04020);
+                if (container.isDisplayedNuclearTripped()) fontRenderer.drawString("Protecao termica ativa", 8, 82, 0xAA2020);
             }
         } else {
             fontRenderer.drawString("Geracao", 8, 42, 0x404040);

@@ -1,22 +1,10 @@
 {
   "variants": {
-    "type=wind_turbine": {
-      "model": "aethericfrontiers:generator_wind_turbine"
-    },
-    "type=solar_panel": {
-      "model": "aethericfrontiers:generator_solar_panel"
-    },
-    "type=coal_generator": {
-      "model": "aethericfrontiers:generator_coal_generator"
-    },
-    "type=combustion_generator": {
-      "model": "aethericfrontiers:generator_combustion_generator"
-    },
-    "type=hydro_generator": {
-      "model": "aethericfrontiers:generator_hydro_generator"
-    },
-    "type=nuclear_reactor": {
-      "model": "aethericfrontiers:generator_nuclear_reactor"
-    }
+    "type=wind_turbine": {"model": "aethericfrontiers:block/generator_wind_turbine"},
+    "type=solar_panel": {"model": "aethericfrontiers:block/generator_solar_panel"},
+    "type=coal_generator": {"model": "aethericfrontiers:block/generator_coal_generator"},
+    "type=combustion_generator": {"model": "aethericfrontiers:block/generator_combustion_generator"},
+    "type=hydro_generator": {"model": "aethericfrontiers:block/generator_hydro_generator"},
+    "type=nuclear_reactor": {"model": "aethericfrontiers:block/generator_nuclear_reactor"}
   }
 }

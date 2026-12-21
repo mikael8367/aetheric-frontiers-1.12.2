@@ -17,13 +17,17 @@ import net.minecraftforge.common.capabilities.Capability;
 
 public final class TileEntityMagicMachine extends TileEntityInventoryBase implements ITickable {
     private static final int ARCANE_CAPACITY = 24000;
-    private final ArcaneEnergyStorage arcane = new ArcaneEnergyStorage(ARCANE_CAPACITY);
+    private final ArcaneEnergyStorage arcane;
     private MagicBlocks.MachineKind fallbackKind;
     private int progress;
     private int manaBuffer;
 
     public TileEntityMagicMachine() { this(MagicBlocks.MachineKind.RUNE_TABLE); }
-    public TileEntityMagicMachine(MagicBlocks.MachineKind kind) { super(3); fallbackKind = kind; }
+    public TileEntityMagicMachine(MagicBlocks.MachineKind kind) {
+        super(3);
+        fallbackKind = kind;
+        arcane = new ArcaneEnergyStorage(ARCANE_CAPACITY, this::markDirty);
+    }
 
     public MagicBlocks.MachineKind getMachineKind() {
         if (world != null && !isInvalid()) {

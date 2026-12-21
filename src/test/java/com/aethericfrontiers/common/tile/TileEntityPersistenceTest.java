@@ -1,12 +1,15 @@
 package com.aethericfrontiers.common.tile;
 
 import com.aethericfrontiers.common.capability.ArcaneEnergyStorage;
+import com.aethericfrontiers.common.block.IndustrialMachineType;
 import com.aethericfrontiers.common.magic.MagicMachineRecipes;
 import com.aethericfrontiers.common.magic.block.MagicBlocks;
 import com.aethericfrontiers.common.magic.item.MagicItems;
 import com.aethericfrontiers.common.magic.tile.TileEntityMagicMachine;
 import net.minecraft.init.Bootstrap;
 import net.minecraft.init.Items;
+import net.minecraft.init.Blocks;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
@@ -17,6 +20,7 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertNotNull;
 
 public class TileEntityPersistenceTest {
     @BeforeClass
@@ -43,6 +47,31 @@ public class TileEntityPersistenceTest {
         assertEquals(750, restored.getArcaneStored());
         restored.setArcaneStored(5000);
         assertEquals(1000, restored.getArcaneStored());
+    }
+
+    @Test
+    public void arcaneStorageNotifiesOnlyWhenStoredValueActuallyChanges() {
+        final int[] changes = {0};
+        ArcaneEnergyStorage storage = new ArcaneEnergyStorage(1000, new Runnable() {
+            @Override public void run() { changes[0]++; }
+        });
+
+        assertEquals(750, storage.receiveArcane(750, false));
+        assertEquals(250, storage.receiveArcane(500, true));
+        assertEquals(300, storage.extractArcane(300, true));
+        assertEquals(1, changes[0]);
+        assertEquals(300, storage.extractArcane(300, false));
+        storage.setArcaneStored(500);
+        storage.setArcaneStored(500);
+        assertEquals(3, changes[0]);
+
+        NBTTagCompound saved = storage.writeToNBT(new NBTTagCompound());
+        ArcaneEnergyStorage restored = new ArcaneEnergyStorage(1000, new Runnable() {
+            @Override public void run() { changes[0]++; }
+        });
+        restored.readFromNBT(saved);
+        assertEquals(3, changes[0]);
+        assertEquals(500, restored.getArcaneStored());
     }
 
     @Test
@@ -105,5 +134,24 @@ public class TileEntityPersistenceTest {
         forge.setInventorySlotContents(0, ingot.copy());
         assertTrue(forge.isItemValidForSlot(1, new ItemStack(MagicItems.ARCANE_CRYSTAL)));
         assertFalse(forge.isItemValidForSlot(1, new ItemStack(MagicItems.ESSENCES[0])));
+    }
+
+    @Test
+    public void sawmillAndInductionFurnaceHaveFunctionalRecipes() {
+        TileEntityIndustrialMachine.ProcessingRecipe sawmill = TileEntityIndustrialMachine.findRecipe(
+                IndustrialMachineType.SAWMILL, new ItemStack(Blocks.LOG, 1, 0), ItemStack.EMPTY);
+        assertNotNull(sawmill);
+        assertEquals(Item.getItemFromBlock(Blocks.PLANKS), sawmill.getOutput().getItem());
+        assertEquals(6, sawmill.getOutput().getCount());
+        assertEquals(0, sawmill.getOutput().getMetadata());
+        assertEquals(1, sawmill.getConsumeFirst());
+        assertEquals(1, sawmill.getOutputSlot());
+
+        TileEntityIndustrialMachine.ProcessingRecipe induction = TileEntityIndustrialMachine.findRecipe(
+                IndustrialMachineType.INDUCTION_FURNACE, new ItemStack(Blocks.IRON_ORE), ItemStack.EMPTY);
+        assertNotNull(induction);
+        assertEquals(Items.IRON_INGOT, induction.getOutput().getItem());
+        assertEquals(24, induction.getEnergyPerTick());
+        assertEquals(20, induction.getProcessTicks());
     }
 }

@@ -1,7 +1,7 @@
 {
   "variants": {
     "normal": {
-      "model": "aethericfrontiers:reactor_casing"
+      "model": "aethericfrontiers:block/reactor_casing"
     }
   }
 }

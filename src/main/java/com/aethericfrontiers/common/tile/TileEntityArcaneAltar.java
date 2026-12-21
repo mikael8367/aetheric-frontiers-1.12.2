@@ -16,10 +16,13 @@ import net.minecraftforge.common.capabilities.Capability;
 
 public final class TileEntityArcaneAltar extends TileEntityInventoryBase implements ITickable {
     private static final int ARCANE_CAPACITY = 8000;
-    private final ArcaneEnergyStorage arcane = new ArcaneEnergyStorage(ARCANE_CAPACITY);
+    private final ArcaneEnergyStorage arcane;
     private int progress;
 
-    public TileEntityArcaneAltar() { super(3); }
+    public TileEntityArcaneAltar() {
+        super(3);
+        arcane = new ArcaneEnergyStorage(ARCANE_CAPACITY, this::markDirty);
+    }
 
     @Override
     public void update() {

@@ -13,6 +13,9 @@ public class ContainerGenerator extends Container {
     private final boolean hasFuelSlot;
     private int clientEnergyPercent;
     private int clientBurnPercent;
+    private int clientNuclearHeatPercent;
+    private boolean clientNuclearStructureFormed;
+    private boolean clientNuclearTripped;
 
     public ContainerGenerator(InventoryPlayer playerInventory, TileEntityGenerator generator) {
         this.generator = generator;
@@ -41,12 +44,18 @@ public class ContainerGenerator extends Container {
         for (net.minecraft.inventory.IContainerListener listener : listeners) {
             listener.sendWindowProperty(this, 0, getEnergyPercent());
             listener.sendWindowProperty(this, 1, getBurnPercent());
+            listener.sendWindowProperty(this, 2, generator.getNuclearHeatPercent());
+            listener.sendWindowProperty(this, 3, generator.isNuclearStructureFormed() ? 1 : 0);
+            listener.sendWindowProperty(this, 4, generator.isNuclearTripped() ? 1 : 0);
         }
     }
 
     @Override public void updateProgressBar(int id, int data) {
         if (id == 0) clientEnergyPercent = data;
         if (id == 1) clientBurnPercent = data;
+        if (id == 2) clientNuclearHeatPercent = Math.max(0, Math.min(100, data));
+        if (id == 3) clientNuclearStructureFormed = data != 0;
+        if (id == 4) clientNuclearTripped = data != 0;
     }
 
     public int getEnergyPercent() {
@@ -59,6 +68,9 @@ public class ContainerGenerator extends Container {
     }
     public int getDisplayedEnergyPercent() { return worldIsRemote() ? clientEnergyPercent : getEnergyPercent(); }
     public int getDisplayedBurnPercent() { return worldIsRemote() ? clientBurnPercent : getBurnPercent(); }
+    public int getDisplayedNuclearHeatPercent() { return worldIsRemote() ? clientNuclearHeatPercent : generator.getNuclearHeatPercent(); }
+    public boolean isDisplayedNuclearStructureFormed() { return worldIsRemote() ? clientNuclearStructureFormed : generator.isNuclearStructureFormed(); }
+    public boolean isDisplayedNuclearTripped() { return worldIsRemote() ? clientNuclearTripped : generator.isNuclearTripped(); }
     private boolean worldIsRemote() { return generator.getWorld() != null && generator.getWorld().isRemote; }
 
     @Override

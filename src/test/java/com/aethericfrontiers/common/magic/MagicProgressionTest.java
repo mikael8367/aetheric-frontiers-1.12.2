@@ -8,6 +8,7 @@ public class MagicProgressionTest {
     @Test
     public void tiersAdvanceAtTheirConfiguredThresholds() {
         assertEquals(1, MagicProgression.getTier(-10));
+        assertEquals(1, MagicProgression.getTier(0));
         assertEquals(1, MagicProgression.getTier(59));
         assertEquals(2, MagicProgression.getTier(60));
         assertEquals(3, MagicProgression.getTier(180));

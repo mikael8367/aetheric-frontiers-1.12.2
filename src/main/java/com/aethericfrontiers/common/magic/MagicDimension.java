@@ -9,19 +9,28 @@ import net.minecraft.world.WorldProvider;
 import net.minecraft.world.WorldProviderSurface;
 import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraft.world.gen.ChunkGeneratorOverworld;
+import net.minecraft.world.storage.MapStorage;
 import net.minecraftforge.common.DimensionManager;
+import net.minecraftforge.event.world.WorldEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.apache.logging.log4j.LogManager;
 
+@Mod.EventBusSubscriber(modid = AethericFrontiers.MODID)
 public final class MagicDimension {
     public static int DIMENSION_ID = -1;
     private static DimensionType TYPE;
     private static boolean registered;
+    private static boolean worldIdConsistent = true;
     private MagicDimension() {}
 
     public static void register() {
         if (registered) return;
         int wanted = MagicConfig.magicDimensionId;
-        if (DimensionManager.isDimensionRegistered(wanted)) wanted = DimensionManager.getNextFreeDimId();
+        if (DimensionManager.isDimensionRegistered(wanted)) {
+            wanted = DimensionManager.getNextFreeDimId();
+            MagicConfig.persistEffectiveDimensionId(wanted);
+        }
         DIMENSION_ID = wanted;
         TYPE = DimensionType.register("AethericFrontiers", "_aethericfrontiers", DIMENSION_ID, MagicWorldProvider.class, false);
         DimensionManager.registerDimension(DIMENSION_ID, TYPE);
@@ -30,6 +39,34 @@ public final class MagicDimension {
     }
 
     public static DimensionType getType() { return TYPE; }
+
+    public static boolean isAvailable() {
+        return registered && worldIdConsistent && DimensionManager.isDimensionRegistered(DIMENSION_ID);
+    }
+
+    @SubscribeEvent
+    public static void onWorldLoad(WorldEvent.Load event) {
+        World world = event.getWorld();
+        if (world.isRemote || world.provider.getDimension() != 0 || !registered) return;
+
+        MapStorage storage = world.getPerWorldStorage();
+        MagicDimensionSaveData data = (MagicDimensionSaveData) storage.getOrLoadData(
+                MagicDimensionSaveData.class, MagicDimensionSaveData.DATA_NAME);
+        if (data == null) {
+            data = new MagicDimensionSaveData(DIMENSION_ID);
+            storage.setData(MagicDimensionSaveData.DATA_NAME, data);
+        } else if (!data.isInitialized()) {
+            data.setDimensionId(DIMENSION_ID);
+        }
+
+        worldIdConsistent = data.getDimensionId() == DIMENSION_ID;
+        if (!worldIdConsistent) {
+            LogManager.getLogger(AethericFrontiers.MODID).error(
+                    "This save records magic dimension ID {}, but the current configuration registered ID {}. "
+                            + "Set world.dimensionId to {} before using the arcane portal.",
+                    data.getDimensionId(), DIMENSION_ID, data.getDimensionId());
+        }
+    }
 
     public static final class MagicWorldProvider extends WorldProviderSurface {
         @Override public void init() {

@@ -1,7 +1,7 @@
 {
   "variants": {
     "normal": {
-      "model": "aethericfrontiers:infusion_pedestal"
+      "model": "aethericfrontiers:block/infusion_pedestal"
     }
   }
 }

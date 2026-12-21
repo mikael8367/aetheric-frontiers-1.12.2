@@ -32,6 +32,7 @@ public final class MagicBiomeProvider extends BiomeProvider {
     @Override
     public Biome[] getBiomesForGeneration(Biome[] reuse, int x, int z, int width, int height) {
         Biome[] result = reuse == null || reuse.length < width * height ? new Biome[width * height] : reuse;
+        // ChunkGeneratorOverworld supplies quart-grid coordinates here (one step per four blocks).
         for (int dz = 0; dz < height; dz++) for (int dx = 0; dx < width; dx++) {
             result[dx + dz * width] = choose((x + dx) * 4, (z + dz) * 4);
         }

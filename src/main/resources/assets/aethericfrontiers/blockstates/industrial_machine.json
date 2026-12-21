@@ -1,52 +1,20 @@
 {
   "variants": {
-    "type=compressor": {
-      "model": "aethericfrontiers:compressor"
-    },
-    "type=alloy_smelter": {
-      "model": "aethericfrontiers:alloy_smelter"
-    },
-    "type=advanced_furnace": {
-      "model": "aethericfrontiers:advanced_furnace"
-    },
-    "type=fluid_extractor": {
-      "model": "aethericfrontiers:fluid_extractor"
-    },
-    "type=recycler": {
-      "model": "aethericfrontiers:recycler"
-    },
-    "type=automated_miner": {
-      "model": "aethericfrontiers:automated_miner"
-    },
-    "type=energy_bank": {
-      "model": "aethericfrontiers:energy_bank"
-    },
-    "type=sawmill": {
-      "model": "aethericfrontiers:sawmill"
-    },
-    "type=induction_furnace": {
-      "model": "aethericfrontiers:induction_furnace"
-    },
-    "type=electric_pump": {
-      "model": "aethericfrontiers:electric_pump"
-    },
-    "type=enrichment_chamber": {
-      "model": "aethericfrontiers:enrichment_chamber"
-    },
-    "type=ore_washer": {
-      "model": "aethericfrontiers:ore_washer"
-    },
-    "type=energized_smelter": {
-      "model": "aethericfrontiers:energized_smelter"
-    },
-    "type=auto_planter": {
-      "model": "aethericfrontiers:sawmill"
-    },
-    "type=crop_harvester": {
-      "model": "aethericfrontiers:recycler"
-    },
-    "type=composter": {
-      "model": "aethericfrontiers:enrichment_chamber"
-    }
+    "type=compressor": { "model": "aethericfrontiers:block/compressor" },
+    "type=alloy_smelter": { "model": "aethericfrontiers:block/alloy_smelter" },
+    "type=advanced_furnace": { "model": "aethericfrontiers:block/advanced_furnace" },
+    "type=fluid_extractor": { "model": "aethericfrontiers:block/fluid_extractor" },
+    "type=recycler": { "model": "aethericfrontiers:block/recycler" },
+    "type=automated_miner": { "model": "aethericfrontiers:block/automated_miner" },
+    "type=energy_bank": { "model": "aethericfrontiers:block/energy_bank" },
+    "type=sawmill": { "model": "aethericfrontiers:block/sawmill" },
+    "type=induction_furnace": { "model": "aethericfrontiers:block/induction_furnace" },
+    "type=electric_pump": { "model": "aethericfrontiers:block/electric_pump" },
+    "type=enrichment_chamber": { "model": "aethericfrontiers:block/enrichment_chamber" },
+    "type=ore_washer": { "model": "aethericfrontiers:block/ore_washer" },
+    "type=energized_smelter": { "model": "aethericfrontiers:block/energized_smelter" },
+    "type=auto_planter": { "model": "aethericfrontiers:block/auto_planter" },
+    "type=crop_harvester": { "model": "aethericfrontiers:block/crop_harvester" },
+    "type=composter": { "model": "aethericfrontiers:block/composter" }
   }
 }

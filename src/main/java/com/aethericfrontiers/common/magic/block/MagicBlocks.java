@@ -152,7 +152,7 @@ public final class MagicBlocks {
                 player.sendStatusMessage(new TextComponentTranslation("message.aethericfrontiers.portal_key_required"), true);
                 return true;
             }
-            if (player.dimension != MagicDimension.DIMENSION_ID && MagicDimension.DIMENSION_ID < 0) {
+            if (player.dimension != MagicDimension.DIMENSION_ID && !MagicDimension.isAvailable()) {
                 player.sendStatusMessage(new TextComponentTranslation("message.aethericfrontiers.dimension_unavailable"), true);
                 return true;
             }
