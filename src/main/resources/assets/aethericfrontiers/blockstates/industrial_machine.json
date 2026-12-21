@@ -38,6 +38,15 @@
     },
     "type=energized_smelter": {
       "model": "aethericfrontiers:energized_smelter"
+    },
+    "type=auto_planter": {
+      "model": "aethericfrontiers:sawmill"
+    },
+    "type=crop_harvester": {
+      "model": "aethericfrontiers:recycler"
+    },
+    "type=composter": {
+      "model": "aethericfrontiers:enrichment_chamber"
     }
   }
 }
