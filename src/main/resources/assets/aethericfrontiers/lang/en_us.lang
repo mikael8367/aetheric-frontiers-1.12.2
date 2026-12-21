@@ -231,3 +231,10 @@ tile.aethericfrontiers.energy_cable_reinforced.name=Reinforced Energy Cable
 tile.aethericfrontiers.energy_cable_advanced.name=Advanced Energy Cable
 tile.aethericfrontiers.item_pipe.name=Item Pipe
 tile.aethericfrontiers.fluid_pipe.name=Fluid Pipe
+
+tile.aethericfrontiers.item_pipe.name=Basic Item Pipe
+tile.aethericfrontiers.item_pipe_reinforced.name=Reinforced Item Pipe
+tile.aethericfrontiers.item_pipe_advanced.name=Advanced Item Pipe
+tile.aethericfrontiers.fluid_pipe.name=Basic Fluid Pipe
+tile.aethericfrontiers.fluid_pipe_reinforced.name=Reinforced Fluid Pipe
+tile.aethericfrontiers.fluid_pipe_advanced.name=Advanced Fluid Pipe
