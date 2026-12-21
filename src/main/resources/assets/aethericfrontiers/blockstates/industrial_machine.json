@@ -20,6 +20,15 @@
     },
     "type=energy_bank": {
       "model": "aethericfrontiers:energy_bank"
+    },
+    "type=sawmill": {
+      "model": "aethericfrontiers:sawmill"
+    },
+    "type=induction_furnace": {
+      "model": "aethericfrontiers:induction_furnace"
+    },
+    "type=electric_pump": {
+      "model": "aethericfrontiers:electric_pump"
     }
   }
 }
