@@ -41,6 +41,12 @@ public final class ModRecipes {
                 "IDI", "PDP", "IRI", 'I', Items.IRON_INGOT, 'D', Items.DIAMOND_PICKAXE, 'P', Blocks.PISTON, 'R', Blocks.REDSTONE_BLOCK);
         shaped("energy_bank", machine(IndustrialMachineType.ENERGY_BANK),
                 "RGR", "GCG", "RGR", 'R', Blocks.REDSTONE_BLOCK, 'G', Items.GOLD_INGOT, 'C', ModItems.AETHERIC_CRYSTAL);
+        shaped("electric_sawmill", machine(IndustrialMachineType.SAWMILL),
+                "III", "GPG", "IRI", 'I', Items.IRON_INGOT, 'G', Blocks.GLASS, 'P', Blocks.PISTON, 'R', Items.REDSTONE);
+        shaped("induction_furnace", machine(IndustrialMachineType.INDUCTION_FURNACE),
+                "IGI", "IFI", "IRI", 'I', Items.IRON_INGOT, 'G', Items.GOLD_INGOT, 'F', Blocks.FURNACE, 'R', Blocks.REDSTONE_BLOCK);
+        shaped("electric_pump", machine(IndustrialMachineType.ELECTRIC_PUMP),
+                "IBI", "PFP", "IRI", 'I', Items.IRON_INGOT, 'B', Items.BUCKET, 'P', Blocks.PISTON, 'F', Blocks.FURNACE, 'R', Items.REDSTONE);
 
         GameRegistry.addSmelting(ModItems.IRON_DUST, new ItemStack(Items.IRON_INGOT), 0.7F);
         GameRegistry.addSmelting(ModItems.GOLD_DUST, new ItemStack(Items.GOLD_INGOT), 0.7F);
