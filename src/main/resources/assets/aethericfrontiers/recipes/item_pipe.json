@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "I I",
+    " G ",
+    "I I"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "G": {
+      "item": "minecraft:chest"
+    }
+  },
+  "result": {
+    "item": "aethericfrontiers:item_pipe",
+    "count": 8
+  }
+}
