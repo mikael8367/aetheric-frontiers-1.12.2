@@ -36,6 +36,16 @@ public final class ClientModelRegistry {
         Item batteryItem = Item.getItemFromBlock(com.aethericfrontiers.common.registry.ModBlocks.ENERGY_BATTERY);
         for (int meta = 0; meta < 3; meta++) ModelLoader.setCustomModelResourceLocation(batteryItem, meta,
                 new ModelResourceLocation(AethericFrontiers.MODID + ":energy_battery_" + new String[]{"basic", "advanced", "elite"}[meta], "inventory"));
+        Item basicCable = Item.getItemFromBlock(ModBlocks.ENERGY_CABLE);
+        if (basicCable != null) ModelLoader.setCustomModelResourceLocation(basicCable, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":energy_cable_basic", "inventory"));
+        Item reinforcedCable = Item.getItemFromBlock(ModBlocks.ENERGY_CABLE_REINFORCED);
+        if (reinforcedCable != null) ModelLoader.setCustomModelResourceLocation(reinforcedCable, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":energy_cable_reinforced", "inventory"));
+        Item advancedCable = Item.getItemFromBlock(ModBlocks.ENERGY_CABLE_ADVANCED);
+        if (advancedCable != null) ModelLoader.setCustomModelResourceLocation(advancedCable, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":energy_cable_advanced", "inventory"));
+        Item itemPipe = Item.getItemFromBlock(ModBlocks.ITEM_PIPE);
+        if (itemPipe != null) ModelLoader.setCustomModelResourceLocation(itemPipe, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":item_pipe", "inventory"));
+        Item fluidPipe = Item.getItemFromBlock(ModBlocks.FLUID_PIPE);
+        if (fluidPipe != null) ModelLoader.setCustomModelResourceLocation(fluidPipe, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":fluid_pipe", "inventory"));
         Item tankItem = Item.getItemFromBlock(com.aethericfrontiers.common.registry.ModBlocks.FLUID_TANK);
         for (int meta = 0; meta < 3; meta++) ModelLoader.setCustomModelResourceLocation(tankItem, meta,
                 new ModelResourceLocation(AethericFrontiers.MODID + ":fluid_tank_" + new String[]{"basic", "advanced", "industrial"}[meta], "inventory"));
