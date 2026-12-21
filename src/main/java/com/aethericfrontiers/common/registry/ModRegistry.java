@@ -30,6 +30,10 @@ public final class ModRegistry {
     public static void registerItems(RegistryEvent.Register<net.minecraft.item.Item> event) {
         event.getRegistry().registerAll(ModItems.AETHERIC_CRYSTAL, ModItems.IRON_DUST,
                 ModItems.GOLD_DUST, ModItems.AETHERIUM_INGOT, ModItems.STEEL_INGOT,
+                ModItems.COPPER_DUST, ModItems.TIN_DUST, ModItems.OSMIUM_DUST,
+                ModItems.URANIUM_DUST, ModItems.SILVER_DUST, ModItems.LEAD_DUST,
+                ModItems.COPPER_INGOT, ModItems.TIN_INGOT, ModItems.OSMIUM_INGOT,
+                ModItems.URANIUM_INGOT, ModItems.SILVER_INGOT, ModItems.LEAD_INGOT,
                 ModItems.NICKEL_DUST, ModItems.LITHIUM_DUST, ModItems.PLATINUM_DUST,
                 ModItems.NICKEL_INGOT, ModItems.LITHIUM_INGOT, ModItems.PLATINUM_INGOT);
         event.getRegistry().register(new ItemBlock(ModBlocks.CONFLUX_CORE)
