@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=arcane": {
+      "model": "aethericfrontiers:magic_ore_arcane"
+    },
+    "type=void": {
+      "model": "aethericfrontiers:magic_ore_void"
+    },
+    "type=essence": {
+      "model": "aethericfrontiers:magic_ore_essence"
+    }
+  }
+}

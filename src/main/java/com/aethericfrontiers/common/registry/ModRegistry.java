@@ -30,7 +30,7 @@ public final class ModRegistry {
         event.getRegistry().register(new ItemBlock(ModBlocks.INDUSTRIAL_CRUSHER)
                 .setRegistryName(ModBlocks.INDUSTRIAL_CRUSHER.getRegistryName()).setCreativeTab(ModItems.MACHINES_TAB));
         event.getRegistry().register(new ItemBlock(ModBlocks.ARCANE_ALTAR)
-                .setRegistryName(ModBlocks.ARCANE_ALTAR.getRegistryName()).setCreativeTab(ModItems.MACHINES_TAB));
+                .setRegistryName(ModBlocks.ARCANE_ALTAR.getRegistryName()).setCreativeTab(ModItems.MAGIC_TAB));
     }
 
     public static void registerTileEntities() {

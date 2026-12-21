@@ -2,10 +2,19 @@ package com.aethericfrontiers;
 
 import com.aethericfrontiers.common.capability.ModCapabilities;
 import com.aethericfrontiers.common.gui.ModGuiHandler;
+import com.aethericfrontiers.common.magic.MagicConfig;
+import com.aethericfrontiers.common.magic.MagicDimension;
+import com.aethericfrontiers.common.magic.MagicNetwork;
+import com.aethericfrontiers.common.magic.MagicRegistry;
+import com.aethericfrontiers.common.magic.ManaDataProvider;
+import com.aethericfrontiers.common.magic.MagicMachineRecipes;
+import com.aethericfrontiers.common.magic.entity.MagicEntityRegistry;
+import com.aethericfrontiers.common.magic.world.MagicWorldGenerator;
 import com.aethericfrontiers.common.proxy.IProxy;
 import com.aethericfrontiers.common.recipe.MachineRecipes;
 import com.aethericfrontiers.common.registry.ModRecipes;
 import com.aethericfrontiers.common.registry.ModRegistry;
+import com.aethericfrontiers.common.registry.MagicRecipes;
 import com.aethericfrontiers.tile.TileEntityEnergyCable;
 import com.aethericfrontiers.tile.TileEntityGenerator;
 import net.minecraftforge.fml.common.Mod;
@@ -39,17 +48,27 @@ public class AethericFrontiers {
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         logger = event.getModLog();
+        MagicConfig.load(event.getModConfigurationDirectory());
+        ManaDataProvider.register();
         ModCapabilities.register();
+        MagicNetwork.register();
         ModRegistry.registerTileEntities();
+        MagicRegistry.registerTileEntities();
+        MagicEntityRegistry.register();
+        MagicDimension.register();
+        MagicWorldGenerator.register();
         GameRegistry.registerTileEntity(TileEntityGenerator.class, MODID + ":generator");
         GameRegistry.registerTileEntity(TileEntityEnergyCable.class, MODID + ":energy_cable");
+        proxy.registerMagicRenderers();
         logger.info("{} {} pre-initialized for Minecraft 1.12.2 / Forge 14.23.5.2860", NAME, VERSION);
     }
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         MachineRecipes.registerDefaults();
+        MagicMachineRecipes.registerDefaults();
         ModRecipes.register();
+        MagicRecipes.register();
         NetworkRegistry.INSTANCE.registerGuiHandler(this, new ModGuiHandler());
         logger.info("{} initialized: generators, Joules cable, FE machines, arcane energy and rituals are ready", NAME);
     }

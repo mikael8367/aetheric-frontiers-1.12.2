@@ -1,0 +1,46 @@
+package com.aethericfrontiers.common.magic;
+
+import net.minecraft.nbt.NBTTagCompound;
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+public class ManaDataTest {
+    @Test
+    public void manaIsCapacityBoundedAndConsumptionCannotOverdraw() {
+        ManaData data = new ManaData();
+        assertEquals(0, data.addMana(0, 100));
+        assertEquals(80, data.addMana(80, 100));
+        assertEquals(20, data.addMana(50, 100));
+        assertEquals(100, data.getMana());
+        assertFalse(data.consumeMana(101));
+        assertFalse(data.consumeMana(-1));
+        assertTrue(data.consumeMana(25));
+        assertEquals(75, data.getMana());
+    }
+
+    @Test
+    public void manaExperienceAndUnlockedSpellsPersistThroughNbt() {
+        ManaData source = new ManaData();
+        source.setMana(73);
+        source.addMagicExperience(359);
+        source.unlock(0);
+        source.unlock(14);
+        source.unlock(63);
+        source.unlock(-1);
+
+        NBTTagCompound tag = new NBTTagCompound();
+        source.writeToNbt(tag);
+        ManaData restored = new ManaData();
+        restored.readFromNbt(tag);
+
+        assertEquals(73, restored.getMana());
+        assertEquals(359, restored.getMagicExperience());
+        assertTrue(restored.isUnlocked(0));
+        assertTrue(restored.isUnlocked(14));
+        assertFalse(restored.isUnlocked(63));
+        assertFalse(restored.isUnlocked(-1));
+    }
+}

@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "type=rune_table": {
+      "model": "aethericfrontiers:magic_machine_rune_table"
+    },
+    "type=mystic_forge": {
+      "model": "aethericfrontiers:magic_machine_mystic_forge"
+    },
+    "type=mana_condenser": {
+      "model": "aethericfrontiers:magic_machine_mana_condenser"
+    },
+    "type=arcane_infuser": {
+      "model": "aethericfrontiers:magic_machine_arcane_infuser"
+    },
+    "type=crystallizer": {
+      "model": "aethericfrontiers:magic_machine_crystallizer"
+    },
+    "type=essence_extractor": {
+      "model": "aethericfrontiers:magic_machine_essence_extractor"
+    },
+    "type=mystic_incubator": {
+      "model": "aethericfrontiers:magic_machine_mystic_incubator"
+    }
+  }
+}

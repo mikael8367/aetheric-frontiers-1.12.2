@@ -1,6 +1,10 @@
 package com.aethericfrontiers.common.tile;
 
 import com.aethericfrontiers.common.capability.ArcaneEnergyStorage;
+import com.aethericfrontiers.common.magic.MagicMachineRecipes;
+import com.aethericfrontiers.common.magic.block.MagicBlocks;
+import com.aethericfrontiers.common.magic.item.MagicItems;
+import com.aethericfrontiers.common.magic.tile.TileEntityMagicMachine;
 import net.minecraft.init.Bootstrap;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
@@ -11,6 +15,8 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class TileEntityPersistenceTest {
     @BeforeClass
@@ -82,5 +88,22 @@ public class TileEntityPersistenceTest {
 
         assertEquals(6250, restored.getArcaneStored());
         assertEquals(68, restored.getProgress());
+    }
+
+    @Test
+    public void magicMachinesAcceptOnlyTheirOwnValidRecipeInputs() {
+        MagicMachineRecipes.registerDefaults();
+        TileEntityMagicMachine runeTable = new TileEntityMagicMachine(MagicBlocks.MachineKind.RUNE_TABLE);
+        TileEntityMagicMachine forge = new TileEntityMagicMachine(MagicBlocks.MachineKind.MYSTIC_FORGE);
+
+        ItemStack arcaneFragment = new ItemStack(MagicItems.ARCANE_FRAGMENT);
+        assertTrue(runeTable.isItemValidForSlot(0, arcaneFragment));
+        assertFalse(runeTable.isItemValidForSlot(1, arcaneFragment));
+        assertFalse(forge.isItemValidForSlot(0, arcaneFragment));
+
+        ItemStack ingot = new ItemStack(MagicItems.ENCHANTED_INGOT);
+        forge.setInventorySlotContents(0, ingot.copy());
+        assertTrue(forge.isItemValidForSlot(1, new ItemStack(MagicItems.ARCANE_CRYSTAL)));
+        assertFalse(forge.isItemValidForSlot(1, new ItemStack(MagicItems.ESSENCES[0])));
     }
 }

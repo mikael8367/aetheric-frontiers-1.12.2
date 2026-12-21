@@ -1,0 +1,6 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "aethericfrontiers:items/magic_rune_water_manipulation"
+  }
+}

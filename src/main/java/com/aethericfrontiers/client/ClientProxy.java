@@ -18,4 +18,9 @@ public final class ClientProxy implements IProxy {
     public Object createGeneratorClientGui(EntityPlayer player, TileEntityGenerator generator) {
         return new GuiGenerator(player.inventory, generator);
     }
+
+    @Override
+    public void registerMagicRenderers() {
+        MagicEntityRenderRegistry.register();
+    }
 }
