@@ -38,7 +38,7 @@ public class TileEntityEnergyCable extends TileEntity implements ITickable,
             double request = Math.min(maxTransfer(), capacity() - energy);
             double simulated = Math.max(0.0D, outputter.pullEnergy(side.getOpposite(), request, true));
             double extracted = Math.max(0.0D, Math.min(request, outputter.pullEnergy(side.getOpposite(), simulated, false)));
-            energy = Math.min(CAPACITY, energy + extracted);
+            energy = Math.min(capacity(), energy + extracted);
         }
 
         // Send Joules to adjacent machines and balance energy between cable segments.
@@ -51,7 +51,7 @@ public class TileEntityEnergyCable extends TileEntity implements ITickable,
                 TileEntityEnergyCable cable = (TileEntityEnergyCable) neighbor;
                 // Only the segment with more stored energy sends; this prevents cable-to-cable ping-pong.
                 if (energy <= cable.energy + 0.000001D) continue;
-                amount = Math.min(MAX_TRANSFER, (energy - cable.energy) / 2.0D);
+                amount = Math.min(maxTransfer(), (energy - cable.energy) / 2.0D);
                 amount = Math.min(amount, energy);
                 double accepted = cable.acceptEnergy(side.getOpposite(), amount, false);
                 energy -= Math.min(amount, Math.max(0.0D, accepted));
@@ -60,7 +60,7 @@ public class TileEntityEnergyCable extends TileEntity implements ITickable,
             IStrictEnergyAcceptor acceptor = neighbor.getCapability(
                     Capabilities.ENERGY_ACCEPTOR_CAPABILITY, side.getOpposite());
             if (acceptor == null || !acceptor.canReceiveEnergy(side.getOpposite())) continue;
-            amount = Math.min(MAX_TRANSFER, energy);
+            amount = Math.min(maxTransfer(), energy);
             double simulated = Math.max(0.0D, acceptor.acceptEnergy(side.getOpposite(), amount, true));
             double accepted = Math.max(0.0D, Math.min(amount,
                     acceptor.acceptEnergy(side.getOpposite(), simulated, false)));
@@ -76,10 +76,10 @@ public class TileEntityEnergyCable extends TileEntity implements ITickable,
         if (!simulate && extracted > 0) { energy -= extracted; markDirty(); }
         return extracted;
     }
-    @Override public boolean canReceiveEnergy(EnumFacing side) { return side != null && energy < CAPACITY; }
+    @Override public boolean canReceiveEnergy(EnumFacing side) { return side != null && energy < capacity(); }
     @Override public double acceptEnergy(EnumFacing side, double amount, boolean simulate) {
         if (side == null || amount <= 0) return 0;
-        double accepted = Math.min(amount, Math.min(MAX_TRANSFER, CAPACITY - energy));
+        double accepted = Math.min(amount, Math.min(maxTransfer(), capacity() - energy));
         if (!simulate && accepted > 0) { energy += accepted; markDirty(); }
         return accepted;
     }
