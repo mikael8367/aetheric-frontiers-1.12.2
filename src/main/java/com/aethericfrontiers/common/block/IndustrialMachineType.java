@@ -9,7 +9,10 @@ public enum IndustrialMachineType implements IStringSerializable {
     FLUID_EXTRACTOR(3, "fluid_extractor"),
     RECYCLER(4, "recycler"),
     AUTOMATED_MINER(5, "automated_miner"),
-    ENERGY_BANK(6, "energy_bank");
+    ENERGY_BANK(6, "energy_bank"),
+    SAWMILL(7, "sawmill"),
+    INDUCTION_FURNACE(8, "induction_furnace"),
+    ELECTRIC_PUMP(9, "electric_pump");
 
     private final int metadata;
     private final String name;
