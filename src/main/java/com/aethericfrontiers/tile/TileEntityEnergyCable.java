@@ -15,12 +15,12 @@ public class TileEntityEnergyCable extends TileEntity implements ITickable,
     private double capacity() {
         if (world != null && pos != null && world.getBlockState(pos).getBlock() instanceof com.aethericfrontiers.block.BlockCable)
             return ((com.aethericfrontiers.block.BlockCable) world.getBlockState(pos).getBlock()).getCapacity();
-        return 10000.0D;
+        return 250000.0D;
     }
     private double maxTransfer() {
         if (world != null && pos != null && world.getBlockState(pos).getBlock() instanceof com.aethericfrontiers.block.BlockCable)
             return ((com.aethericfrontiers.block.BlockCable) world.getBlockState(pos).getBlock()).getTransfer();
-        return 256.0D;
+        return 16000.0D;
     }
     private double energy;
 
