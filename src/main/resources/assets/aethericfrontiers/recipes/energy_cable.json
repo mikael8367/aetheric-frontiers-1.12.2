@@ -1,1 +1,1 @@
-{"type":"minecraft:crafting_shaped","pattern":["III","RRR","III"],"key":{"I":{"item":"minecraft:iron_ingot"},"R":{"item":"minecraft:redstone"}},"result":{"item":"aethericfrontiers:energy_cable","count":8}}
+{"type":"minecraft:crafting_shaped","pattern":["III","RRR","III"],"key":{"I":{"item":"minecraft:iron_ingot"},"R":{"item":"minecraft:redstone"}},"result":{"item":"aethericfrontiers:energy_cable_basic","count":8}}
