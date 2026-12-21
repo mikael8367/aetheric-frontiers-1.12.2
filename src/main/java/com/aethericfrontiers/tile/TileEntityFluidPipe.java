@@ -17,19 +17,32 @@ public class TileEntityFluidPipe extends TileEntity implements ITickable {
     private int cooldown;
     private static final int MAX_NETWORK_BLOCKS = 128;
 
+    private int getTransferAmount() {
+        if (world != null && pos != null && world.getBlockState(pos).getBlock() instanceof com.aethericfrontiers.block.BlockFluidPipe)
+            return ((com.aethericfrontiers.block.BlockFluidPipe) world.getBlockState(pos).getBlock()).getTransferAmount();
+        return 250;
+    }
+
+    private int getTickInterval() {
+        if (world != null && pos != null && world.getBlockState(pos).getBlock() instanceof com.aethericfrontiers.block.BlockFluidPipe)
+            return ((com.aethericfrontiers.block.BlockFluidPipe) world.getBlockState(pos).getBlock()).getTickInterval();
+        return 10;
+    }
+
     private static final class Endpoint {
         final TileEntity tile; final EnumFacing face;
         Endpoint(TileEntity tile, EnumFacing face) { this.tile = tile; this.face = face; }
     }
 
     @Override public void update() {
-        if (world == null || world.isRemote || isInvalid() || ++cooldown < 4) return;
+        if (world == null || world.isRemote || isInvalid() || ++cooldown < getTickInterval()) return;
         cooldown = 0;
         List<BlockPos> network = new ArrayList<>();
         List<Endpoint> endpoints = new ArrayList<>();
         Set<BlockPos> visited = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         queue.add(pos); visited.add(pos);
+
         while (!queue.isEmpty() && network.size() < MAX_NETWORK_BLOCKS) {
             BlockPos pipePos = queue.removeFirst();
             network.add(pipePos);
@@ -40,16 +53,21 @@ public class TileEntityFluidPipe extends TileEntity implements ITickable {
                     if (visited.add(adjacent)) queue.addLast(adjacent);
                 } else if (tile != null) {
                     boolean known = false;
-                    for (Endpoint endpoint : endpoints) if (endpoint.tile == tile && endpoint.face == face.getOpposite()) { known = true; break; }
+                    for (Endpoint endpoint : endpoints) {
+                        if (endpoint.tile == tile && endpoint.face == face.getOpposite()) { known = true; break; }
+                    }
                     if (!known) endpoints.add(new Endpoint(tile, face.getOpposite()));
                 }
             }
         }
+
+        int amount = getTransferAmount();
         for (Endpoint sourceEnd : endpoints) {
             IFluidHandler source = sourceEnd.tile.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, sourceEnd.face);
             if (source == null) continue;
-            FluidStack available = source.drain(250, false);
+            FluidStack available = source.drain(amount, false);
             if (available == null || available.amount <= 0) continue;
+
             for (Endpoint targetEnd : endpoints) {
                 if (targetEnd.tile == sourceEnd.tile) continue;
                 IFluidHandler target = targetEnd.tile.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, targetEnd.face);
@@ -65,7 +83,8 @@ public class TileEntityFluidPipe extends TileEntity implements ITickable {
                     source.fill(excess, true);
                 }
                 if (filled > 0) {
-                    sourceEnd.tile.markDirty(); targetEnd.tile.markDirty();
+                    sourceEnd.tile.markDirty();
+                    targetEnd.tile.markDirty();
                     for (BlockPos pipePos : network) {
                         TileEntity pipe = world.getTileEntity(pipePos);
                         if (pipe != null) pipe.markDirty();
