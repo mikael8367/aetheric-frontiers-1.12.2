@@ -211,3 +211,10 @@ container.aethericfrontiers.energized_smelter=Fundidora Energizada
 biome.aethericfrontiers.aetheric_forest.name=Floresta Aetheric
 biome.aethericfrontiers.crystal_highlands.name=Montanhas de Cristal
 biome.aethericfrontiers.ashen_wastes.name=Ermos Cinzentos
+
+tile.aethericfrontiers.auto_planter.name=Plantadora Automática
+tile.aethericfrontiers.crop_harvester.name=Colheitadeira Automática
+tile.aethericfrontiers.composter.name=Composteira Industrial
+container.aethericfrontiers.auto_planter=Plantadora Automática
+container.aethericfrontiers.crop_harvester=Colheitadeira Automática
+container.aethericfrontiers.composter=Composteira Industrial
