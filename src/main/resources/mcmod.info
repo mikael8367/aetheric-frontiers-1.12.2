@@ -2,7 +2,7 @@
 {
   "modid": "aethericfrontiers",
   "name": "Aetheric Frontiers",
-  "description": "Technology and magic mod with Joules-powered generators.",
+  "description": "Industrial technology, Mekanism Joules generators, arcane energy and rituals for Minecraft 1.12.2.",
   "version": "${version}",
   "mcversion": "${mcversion}",
   "url": "https://github.com/mikael8367/aetheric-frontiers-1.12.2",
@@ -12,12 +12,7 @@
   "logoFile": "",
   "screenshots": [],
   "dependencies": [
-    {
-      "modid": "mekanism",
-      "mandatory": true,
-      "versionRange": "[9.8.3.390,9.8.4)",
-      "ordering": "AFTER"
-    }
+    "required-after:mekanism@[1.12.2-9.8.3.390,1.12.2-9.8.4)"
   ]
 }
 ]

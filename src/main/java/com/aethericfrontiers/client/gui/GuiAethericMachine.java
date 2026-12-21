@@ -1,0 +1,82 @@
+package com.aethericfrontiers.client.gui;
+
+import com.aethericfrontiers.common.gui.ModGuiHandler;
+import com.aethericfrontiers.common.inventory.ContainerAethericMachine;
+import com.aethericfrontiers.common.tile.TileEntityArcaneAltar;
+import com.aethericfrontiers.common.tile.TileEntityConfluxCore;
+import com.aethericfrontiers.common.tile.TileEntityIndustrialCrusher;
+import com.aethericfrontiers.common.tile.TileEntityInventoryBase;
+import net.minecraft.client.gui.inventory.GuiContainer;
+import net.minecraft.client.resources.I18n;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.client.renderer.GlStateManager;
+
+public final class GuiAethericMachine extends GuiContainer {
+    private final TileEntityInventoryBase machine;
+    private final int guiId;
+
+    public GuiAethericMachine(ContainerAethericMachine container, TileEntityInventoryBase machine, int guiId) {
+        super(container);
+        this.machine = machine;
+        this.guiId = guiId;
+        xSize = 176;
+        ySize = 166;
+    }
+
+    @Override
+    protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
+        String title = getTitle();
+        fontRenderer.drawString(title, 8, 6, 0xE7E7E7);
+        fontRenderer.drawString(I18n.format("container.inventory"), 8, ySize - 94, 0xC8C8C8);
+        if (machine instanceof TileEntityConfluxCore) {
+            TileEntityConfluxCore core = (TileEntityConfluxCore) machine;
+            fontRenderer.drawString("FE " + core.getField(0) + " / " + core.getFieldMaxEnergy(), 8, 62, 0x73DDE5);
+            fontRenderer.drawString("Aether " + core.getField(1) + " / " + core.getFieldMaxArcane(), 8, 72, 0xB899FF);
+        } else if (machine instanceof TileEntityIndustrialCrusher) {
+            TileEntityIndustrialCrusher crusher = (TileEntityIndustrialCrusher) machine;
+            fontRenderer.drawString("FE " + crusher.getField(0) + " / " + crusher.getEnergyCapacity(), 8, 62, 0x73DDE5);
+        } else if (machine instanceof TileEntityArcaneAltar) {
+            TileEntityArcaneAltar altar = (TileEntityArcaneAltar) machine;
+            fontRenderer.drawString("Aether " + altar.getField(0) + " / " + altar.getArcaneCapacity(), 8, 62, 0xB899FF);
+        }
+    }
+
+    @Override
+    protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        drawRect(guiLeft, guiTop, guiLeft + xSize, guiTop + ySize, 0xEE171B24);
+        drawRect(guiLeft, guiTop, guiLeft + xSize, guiTop + 22, 0xFF252D3A);
+        drawRect(guiLeft + 7, guiTop + 27, guiLeft + xSize - 7, guiTop + 63, 0xFF202733);
+        drawRect(guiLeft + 7, guiTop + 82, guiLeft + xSize - 7, guiTop + 163, 0xFF202733);
+        drawRect(guiLeft + 7, guiTop + 80, guiLeft + xSize - 7, guiTop + 81, 0xFF59616D);
+
+        int progress = 0;
+        int maximum = 1;
+        if (machine instanceof TileEntityIndustrialCrusher) {
+            TileEntityIndustrialCrusher crusher = (TileEntityIndustrialCrusher) machine;
+            progress = crusher.getProgress();
+            maximum = crusher.getMaxProgress();
+        } else if (machine instanceof TileEntityArcaneAltar) {
+            TileEntityArcaneAltar altar = (TileEntityArcaneAltar) machine;
+            progress = altar.getProgress();
+            maximum = altar.getMaxProgress();
+        }
+        int width = maximum <= 0 ? 0 : MathHelper.clamp((int) (progress * 44.0F / maximum), 0, 44);
+        drawRect(guiLeft + 66, guiTop + 42, guiLeft + 110, guiTop + 48, 0xFF10141B);
+        if (width > 0) {
+            int fill = guiId == ModGuiHandler.GUI_ARCANE_ALTAR ? 0xFF9D6BFF : 0xFFFFA64D;
+            drawRect(guiLeft + 66, guiTop + 42, guiLeft + 66 + width, guiTop + 48, fill);
+        }
+        drawRect(guiLeft + 7, guiTop + 27, guiLeft + xSize - 7, guiTop + 28, 0xFF59616D);
+    }
+
+    private String getTitle() {
+        if (guiId == ModGuiHandler.GUI_CONFLUX_CORE) {
+            return I18n.format("container.aethericfrontiers.conflux_core");
+        }
+        if (guiId == ModGuiHandler.GUI_INDUSTRIAL_CRUSHER) {
+            return I18n.format("container.aethericfrontiers.industrial_crusher");
+        }
+        return I18n.format("container.aethericfrontiers.arcane_altar");
+    }
+}

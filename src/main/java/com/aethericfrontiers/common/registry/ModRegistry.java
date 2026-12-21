@@ -1,0 +1,44 @@
+package com.aethericfrontiers.common.registry;
+
+import com.aethericfrontiers.AethericFrontiers;
+import com.aethericfrontiers.common.tile.TileEntityArcaneAltar;
+import com.aethericfrontiers.common.tile.TileEntityConfluxCore;
+import com.aethericfrontiers.common.tile.TileEntityIndustrialCrusher;
+import net.minecraft.item.ItemBlock;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.event.RegistryEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.registry.GameRegistry;
+
+@Mod.EventBusSubscriber(modid = AethericFrontiers.MODID)
+public final class ModRegistry {
+    private ModRegistry() {
+    }
+
+    @SubscribeEvent
+    public static void registerBlocks(RegistryEvent.Register<net.minecraft.block.Block> event) {
+        event.getRegistry().registerAll(ModBlocks.CONFLUX_CORE, ModBlocks.INDUSTRIAL_CRUSHER, ModBlocks.ARCANE_ALTAR);
+    }
+
+    @SubscribeEvent
+    public static void registerItems(RegistryEvent.Register<net.minecraft.item.Item> event) {
+        event.getRegistry().registerAll(ModItems.AETHERIC_CRYSTAL, ModItems.IRON_DUST,
+                ModItems.GOLD_DUST, ModItems.AETHERIUM_INGOT);
+        event.getRegistry().register(new ItemBlock(ModBlocks.CONFLUX_CORE)
+                .setRegistryName(ModBlocks.CONFLUX_CORE.getRegistryName()).setCreativeTab(ModItems.MACHINES_TAB));
+        event.getRegistry().register(new ItemBlock(ModBlocks.INDUSTRIAL_CRUSHER)
+                .setRegistryName(ModBlocks.INDUSTRIAL_CRUSHER.getRegistryName()).setCreativeTab(ModItems.MACHINES_TAB));
+        event.getRegistry().register(new ItemBlock(ModBlocks.ARCANE_ALTAR)
+                .setRegistryName(ModBlocks.ARCANE_ALTAR.getRegistryName()).setCreativeTab(ModItems.MACHINES_TAB));
+    }
+
+    public static void registerTileEntities() {
+        GameRegistry.registerTileEntity(TileEntityConfluxCore.class,
+                new ResourceLocation(AethericFrontiers.MODID, "conflux_core"));
+        GameRegistry.registerTileEntity(TileEntityIndustrialCrusher.class,
+                new ResourceLocation(AethericFrontiers.MODID, "industrial_crusher"));
+        GameRegistry.registerTileEntity(TileEntityArcaneAltar.class,
+                new ResourceLocation(AethericFrontiers.MODID, "arcane_altar"));
+    }
+}
