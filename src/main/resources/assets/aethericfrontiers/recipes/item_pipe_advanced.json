@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "DHD",
+    "GPG",
+    "DHD"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "P": {
+      "item": "aethericfrontiers:item_pipe_reinforced"
+    }
+  },
+  "result": {
+    "item": "aethericfrontiers:item_pipe_advanced",
+    "count": 8
+  }
+}
