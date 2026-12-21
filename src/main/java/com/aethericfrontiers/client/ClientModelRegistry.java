@@ -33,5 +33,11 @@ public final class ClientModelRegistry {
             ModelLoader.setCustomModelResourceLocation(machineItem, type.getMetadata(),
                     new ModelResourceLocation(AethericFrontiers.MODID + ":" + type.getName(), "inventory"));
         }
+        Item batteryItem = Item.getItemFromBlock(com.aethericfrontiers.common.registry.ModBlocks.ENERGY_BATTERY);
+        for (int meta = 0; meta < 3; meta++) ModelLoader.setCustomModelResourceLocation(batteryItem, meta,
+                new ModelResourceLocation(AethericFrontiers.MODID + ":energy_battery_" + new String[]{"basic", "advanced", "elite"}[meta], "inventory"));
+        Item tankItem = Item.getItemFromBlock(com.aethericfrontiers.common.registry.ModBlocks.FLUID_TANK);
+        for (int meta = 0; meta < 3; meta++) ModelLoader.setCustomModelResourceLocation(tankItem, meta,
+                new ModelResourceLocation(AethericFrontiers.MODID + ":fluid_tank_" + new String[]{"basic", "advanced", "industrial"}[meta], "inventory"));
     }
 }
