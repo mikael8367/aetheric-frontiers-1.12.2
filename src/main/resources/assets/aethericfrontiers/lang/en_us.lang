@@ -225,3 +225,9 @@ tile.aethericfrontiers.energy_battery_elite.name=Elite Energy Battery
 tile.aethericfrontiers.fluid_tank_basic.name=Basic Fluid Tank
 tile.aethericfrontiers.fluid_tank_advanced.name=Advanced Fluid Tank
 tile.aethericfrontiers.fluid_tank_industrial.name=Industrial Fluid Tank
+
+tile.aethericfrontiers.energy_cable_basic.name=Basic Energy Cable
+tile.aethericfrontiers.energy_cable_reinforced.name=Reinforced Energy Cable
+tile.aethericfrontiers.energy_cable_advanced.name=Advanced Energy Cable
+tile.aethericfrontiers.item_pipe.name=Item Pipe
+tile.aethericfrontiers.fluid_pipe.name=Fluid Pipe
