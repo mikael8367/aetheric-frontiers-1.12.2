@@ -55,7 +55,7 @@ public class TileEntityGenerator extends TileEntity implements ITickable,
                 ? tickNuclearReactor(energy < getMaxEnergy())
                 : (energy < getMaxEnergy() ? getProduction() : 0);
         if (produced > 0) energy = Math.min(getMaxEnergy(), energy + produced);
-        if (produced > 0 && ++dirtyTicks >= 20) {
+        if ((produced > 0 || generatorType == GeneratorType.NUCLEAR.ordinal()) && ++dirtyTicks >= 20) {
             dirtyTicks = 0;
             markDirty();
         }
