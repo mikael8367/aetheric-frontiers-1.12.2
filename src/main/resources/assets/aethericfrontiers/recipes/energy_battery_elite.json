@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GEG",
+    "DBD",
+    "GEG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "E": {
+      "item": "minecraft:emerald"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "B": {
+      "item": "aethericfrontiers:energy_battery",
+      "data": 1
+    }
+  },
+  "result": {
+    "item": "aethericfrontiers:energy_battery",
+    "data": 2
+  }
+}
