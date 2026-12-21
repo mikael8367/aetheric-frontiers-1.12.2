@@ -57,7 +57,8 @@ public class TileEntityItemPipe extends TileEntity implements ITickable {
             IItemHandler source = getHandler(sourceEnd.tile, sourceEnd.face);
             if (source == null) continue;
             for (int slot = 0; slot < source.getSlots(); slot++) {
-                if (source.extractItem(slot, 1, true).isEmpty()) continue;
+                ItemStack simulated = source.extractItem(slot, 1, true);
+                if (simulated.isEmpty()) continue;
                 for (Endpoint targetEnd : endpoints) {
                     if (targetEnd.tile == sourceEnd.tile) continue;
                     IItemHandler target = getHandler(targetEnd.tile, targetEnd.face);
