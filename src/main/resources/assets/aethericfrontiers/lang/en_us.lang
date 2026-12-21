@@ -218,3 +218,10 @@ tile.aethericfrontiers.composter.name=Industrial Composter
 container.aethericfrontiers.auto_planter=Automatic Planter
 container.aethericfrontiers.crop_harvester=Automatic Harvester
 container.aethericfrontiers.composter=Industrial Composter
+
+tile.aethericfrontiers.energy_battery_basic.name=Basic Energy Battery
+tile.aethericfrontiers.energy_battery_advanced.name=Advanced Energy Battery
+tile.aethericfrontiers.energy_battery_elite.name=Elite Energy Battery
+tile.aethericfrontiers.fluid_tank_basic.name=Basic Fluid Tank
+tile.aethericfrontiers.fluid_tank_advanced.name=Advanced Fluid Tank
+tile.aethericfrontiers.fluid_tank_industrial.name=Industrial Fluid Tank
