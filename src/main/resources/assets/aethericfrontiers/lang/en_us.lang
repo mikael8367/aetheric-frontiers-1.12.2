@@ -238,3 +238,13 @@ tile.aethericfrontiers.item_pipe_advanced.name=Advanced Item Pipe
 tile.aethericfrontiers.fluid_pipe.name=Basic Fluid Pipe
 tile.aethericfrontiers.fluid_pipe_reinforced.name=Reinforced Fluid Pipe
 tile.aethericfrontiers.fluid_pipe_advanced.name=Advanced Fluid Pipe
+
+item.aethericfrontiers.nickel_dust.name=Nickel Dust
+item.aethericfrontiers.lithium_dust.name=Lithium Dust
+item.aethericfrontiers.platinum_dust.name=Platinum Dust
+item.aethericfrontiers.nickel_ingot.name=Nickel Ingot
+item.aethericfrontiers.lithium_ingot.name=Lithium Ingot
+item.aethericfrontiers.platinum_ingot.name=Platinum Ingot
+tile.aethericfrontiers.aetheric_ore.nickel.name=Nickel Ore
+tile.aethericfrontiers.aetheric_ore.lithium.name=Lithium Ore
+tile.aethericfrontiers.aetheric_ore.platinum.name=Platinum Ore
