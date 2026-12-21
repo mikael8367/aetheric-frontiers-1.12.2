@@ -17,6 +17,15 @@
     },
     "type=lead": {
       "model": "aethericfrontiers:lead_ore"
+    },
+    "type=nickel": {
+      "model": "aethericfrontiers:nickel_ore"
+    },
+    "type=lithium": {
+      "model": "aethericfrontiers:lithium_ore"
+    },
+    "type=platinum": {
+      "model": "aethericfrontiers:platinum_ore"
     }
   }
 }
