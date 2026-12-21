@@ -12,8 +12,16 @@ import net.minecraftforge.common.capabilities.Capability;
 
 public class TileEntityEnergyCable extends TileEntity implements ITickable,
         IStrictEnergyAcceptor, IStrictEnergyOutputter, IStrictEnergyStorage {
-    private static final double CAPACITY = 10000.0D;
-    private static final double MAX_TRANSFER = 256.0D;
+    private double capacity() {
+        if (world != null && pos != null && world.getBlockState(pos).getBlock() instanceof com.aethericfrontiers.block.BlockCable)
+            return ((com.aethericfrontiers.block.BlockCable) world.getBlockState(pos).getBlock()).getCapacity();
+        return 10000.0D;
+    }
+    private double maxTransfer() {
+        if (world != null && pos != null && world.getBlockState(pos).getBlock() instanceof com.aethericfrontiers.block.BlockCable)
+            return ((com.aethericfrontiers.block.BlockCable) world.getBlockState(pos).getBlock()).getTransfer();
+        return 256.0D;
+    }
     private double energy;
 
     @Override public void update() {
@@ -21,13 +29,13 @@ public class TileEntityEnergyCable extends TileEntity implements ITickable,
 
         // Collect Joules from adjacent Mekanism-compatible energy outputters.
         for (EnumFacing side : EnumFacing.VALUES) {
-            if (energy >= CAPACITY) break;
+            if (energy >= capacity()) break;
             TileEntity neighbor = world.getTileEntity(pos.offset(side));
             if (neighbor == null || neighbor instanceof TileEntityEnergyCable) continue;
             IStrictEnergyOutputter outputter = neighbor.getCapability(
                     Capabilities.ENERGY_OUTPUTTER_CAPABILITY, side.getOpposite());
             if (outputter == null || !outputter.canOutputEnergy(side.getOpposite())) continue;
-            double request = Math.min(MAX_TRANSFER, CAPACITY - energy);
+            double request = Math.min(maxTransfer(), capacity() - energy);
             double simulated = Math.max(0.0D, outputter.pullEnergy(side.getOpposite(), request, true));
             double extracted = Math.max(0.0D, Math.min(request, outputter.pullEnergy(side.getOpposite(), simulated, false)));
             energy = Math.min(CAPACITY, energy + extracted);
@@ -64,7 +72,7 @@ public class TileEntityEnergyCable extends TileEntity implements ITickable,
     @Override public boolean canOutputEnergy(EnumFacing side) { return side != null && energy > 0.000001D; }
     @Override public double pullEnergy(EnumFacing side, double amount, boolean simulate) {
         if (side == null || amount <= 0) return 0;
-        double extracted = Math.min(energy, Math.min(amount, MAX_TRANSFER));
+        double extracted = Math.min(energy, Math.min(amount, maxTransfer()));
         if (!simulate && extracted > 0) { energy -= extracted; markDirty(); }
         return extracted;
     }
@@ -77,10 +85,10 @@ public class TileEntityEnergyCable extends TileEntity implements ITickable,
     }
     @Override public double getEnergy() { return energy; }
     @Override public void setEnergy(double value) {
-        energy = Math.max(0.0D, Math.min(CAPACITY, value));
+        energy = Math.max(0.0D, Math.min(capacity(), value));
         markDirty();
     }
-    @Override public double getMaxEnergy() { return CAPACITY; }
+    @Override public double getMaxEnergy() { return capacity(); }
 
     @Override public boolean hasCapability(Capability<?> capability, EnumFacing facing) {
         return capability == Capabilities.ENERGY_ACCEPTOR_CAPABILITY
@@ -101,6 +109,6 @@ public class TileEntityEnergyCable extends TileEntity implements ITickable,
     }
     @Override public void readFromNBT(NBTTagCompound compound) {
         super.readFromNBT(compound);
-        energy = Math.max(0.0D, Math.min(CAPACITY, compound.getDouble("MekanismJoules")));
+        energy = Math.max(0.0D, Math.min(capacity(), compound.getDouble("MekanismJoules")));
     }
 }
