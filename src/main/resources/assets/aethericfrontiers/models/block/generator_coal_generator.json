@@ -3,9 +3,9 @@
   "textures": {
     "particle": "aethericfrontiers:blocks/coal_generator",
     "body": "aethericfrontiers:blocks/coal_generator",
-    "metal": "minecraft:blocks/iron_block",
-    "dark": "minecraft:blocks/coal_block",
-    "screen": "minecraft:blocks/redstone_block"
+    "metal": "aethericfrontiers:blocks/machine_steel",
+    "dark": "aethericfrontiers:blocks/carbon_composite",
+    "screen": "aethericfrontiers:blocks/pulse_crystal"
   },
   "elements": [
     {

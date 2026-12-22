@@ -2,9 +2,9 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "aethericfrontiers:blocks/wind_turbine",
-    "body": "minecraft:blocks/iron_block",
-    "blade": "minecraft:blocks/quartz_block",
-    "hub": "minecraft:blocks/redstone_block"
+    "body": "aethericfrontiers:blocks/machine_steel",
+    "blade": "aethericfrontiers:blocks/aether_quartz",
+    "hub": "aethericfrontiers:blocks/pulse_crystal"
   },
   "elements": [
     {

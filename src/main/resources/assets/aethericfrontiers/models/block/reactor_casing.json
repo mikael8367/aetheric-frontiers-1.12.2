@@ -1,10 +1,10 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "minecraft:blocks/iron_block",
-    "side": "minecraft:blocks/iron_block",
-    "top": "minecraft:blocks/obsidian",
-    "detail": "minecraft:blocks/redstone_block"
+    "particle": "aethericfrontiers:blocks/machine_steel",
+    "side": "aethericfrontiers:blocks/machine_steel",
+    "top": "aethericfrontiers:blocks/voidglass",
+    "detail": "aethericfrontiers:blocks/pulse_crystal"
   },
   "elements": [
     {

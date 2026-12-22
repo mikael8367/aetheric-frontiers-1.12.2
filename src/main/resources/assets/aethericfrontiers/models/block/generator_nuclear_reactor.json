@@ -3,9 +3,9 @@
   "textures": {
     "particle": "aethericfrontiers:blocks/combustion_generator",
     "body": "aethericfrontiers:blocks/combustion_generator",
-    "metal": "minecraft:blocks/iron_block",
-    "dark": "minecraft:blocks/coal_block",
-    "glow": "minecraft:blocks/glowstone"
+    "metal": "aethericfrontiers:blocks/machine_steel",
+    "dark": "aethericfrontiers:blocks/carbon_composite",
+    "glow": "aethericfrontiers:blocks/lumen_core"
   },
   "elements": [
     {

@@ -3,7 +3,7 @@
   "textures": {
     "particle": "aethericfrontiers:blocks/solar_panel",
     "panel": "aethericfrontiers:blocks/solar_panel",
-    "frame": "minecraft:blocks/iron_block"
+    "frame": "aethericfrontiers:blocks/machine_steel"
   },
   "elements": [
     {

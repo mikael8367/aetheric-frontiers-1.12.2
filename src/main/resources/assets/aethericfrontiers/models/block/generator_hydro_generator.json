@@ -3,9 +3,9 @@
   "textures": {
     "particle": "aethericfrontiers:blocks/hydro_generator",
     "body": "aethericfrontiers:blocks/hydro_generator",
-    "metal": "minecraft:blocks/iron_block",
-    "wheel": "minecraft:blocks/prismarine",
-    "dark": "minecraft:blocks/prismarine_bricks"
+    "metal": "aethericfrontiers:blocks/machine_steel",
+    "wheel": "aethericfrontiers:blocks/tidal_alloy",
+    "dark": "aethericfrontiers:blocks/tidal_bricks"
   },
   "elements": [
     {
