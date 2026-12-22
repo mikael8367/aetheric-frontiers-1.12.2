@@ -12,7 +12,11 @@ public final class MagicDimensionSaveData extends WorldSavedData {
     private boolean initialized;
 
     public MagicDimensionSaveData() {
-        super(DATA_NAME);
+        this(DATA_NAME);
+    }
+
+    public MagicDimensionSaveData(String name) {
+        super(name);
     }
 
     public MagicDimensionSaveData(int dimensionId) {

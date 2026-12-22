@@ -21,6 +21,13 @@ public class MagicDimensionSaveDataTest {
     }
 
     @Test
+    public void mapStorageStringConstructorSupportsEmptyLegacyData() {
+        MagicDimensionSaveData data = new MagicDimensionSaveData(MagicDimensionSaveData.DATA_NAME);
+        data.readFromNBT(new NBTTagCompound());
+        assertFalse(data.isInitialized());
+    }
+
+    @Test
     public void legacyEmptyDataCanBeInitializedWithoutRejectingNegativeIds() {
         MagicDimensionSaveData data = new MagicDimensionSaveData();
         data.readFromNBT(new NBTTagCompound());

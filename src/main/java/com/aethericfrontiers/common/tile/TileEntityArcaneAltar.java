@@ -3,6 +3,7 @@ package com.aethericfrontiers.common.tile;
 import com.aethericfrontiers.common.capability.ArcaneEnergyStorage;
 import com.aethericfrontiers.common.capability.IArcaneEnergy;
 import com.aethericfrontiers.common.capability.ModCapabilities;
+import com.aethericfrontiers.common.magic.ArcaneWorkParticles;
 import com.aethericfrontiers.common.magic.MagicAltarRecipes;
 import com.aethericfrontiers.common.magic.block.MagicBlocks;
 import com.aethericfrontiers.common.magic.tile.TileEntityInfusionPedestal;
@@ -48,6 +49,8 @@ public final class TileEntityArcaneAltar extends TileEntityInventoryBase impleme
         if (arcane.getArcaneStored() < arcanePerTick) return;
         arcane.extractArcane(arcanePerTick, false);
         progress++;
+        ArcaneWorkParticles.emitAltar(world, pos,
+                ritualRecipe == null ? -1 : ritualRecipe.getEssenceIndex());
         if (progress >= processTicks) {
             getStackInSlot(0).shrink(1);
             getStackInSlot(1).shrink(1);

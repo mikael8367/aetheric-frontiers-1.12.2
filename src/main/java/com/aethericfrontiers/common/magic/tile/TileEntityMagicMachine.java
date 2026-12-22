@@ -4,6 +4,7 @@ import com.aethericfrontiers.common.capability.ArcaneEnergyStorage;
 import com.aethericfrontiers.common.capability.IArcaneEnergy;
 import com.aethericfrontiers.common.capability.ModCapabilities;
 import com.aethericfrontiers.common.magic.IManaData;
+import com.aethericfrontiers.common.magic.ArcaneWorkParticles;
 import com.aethericfrontiers.common.magic.MagicMachineRecipes;
 import com.aethericfrontiers.common.magic.ManaDataProvider;
 import com.aethericfrontiers.common.magic.block.MagicBlocks;
@@ -45,6 +46,7 @@ public final class TileEntityMagicMachine extends TileEntityInventoryBase implem
             arcane.extractArcane(120, false);
             manaBuffer = Math.min(500, manaBuffer + 10);
             markDirty();
+            ArcaneWorkParticles.emitMachine(world, pos, MagicBlocks.MachineKind.MANA_CONDENSER, true);
         }
         MagicMachineRecipes.Recipe recipe = MagicMachineRecipes.find(getMachineKind(), getStackInSlot(0), getStackInSlot(1));
         if (recipe == null || !canAcceptOutput(recipe.getOutput())) {
@@ -54,6 +56,7 @@ public final class TileEntityMagicMachine extends TileEntityInventoryBase implem
         if (arcane.extractArcane(recipe.getArcanePerTick(), true) < recipe.getArcanePerTick()) return;
         arcane.extractArcane(recipe.getArcanePerTick(), false);
         progress++;
+        ArcaneWorkParticles.emitMachine(world, pos, getMachineKind(), false);
         if (progress >= recipe.getTicks()) {
             getStackInSlot(0).shrink(1);
             if (!getStackInSlot(1).isEmpty()) getStackInSlot(1).shrink(1);

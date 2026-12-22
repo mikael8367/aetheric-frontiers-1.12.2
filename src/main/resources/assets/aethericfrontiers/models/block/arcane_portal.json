@@ -1,6 +1,193 @@
 {
-  "parent": "block/cube_all",
+  "parent": "block/block",
+  "ambientocclusion": true,
   "textures": {
-    "all": "aethericfrontiers:blocks/arcane_portal"
-  }
+    "particle": "aethericfrontiers:blocks/arcane_portal",
+    "frame": "aethericfrontiers:blocks/arcane_altar",
+    "trim": "aethericfrontiers:blocks/magic_machine_mystic_forge",
+    "rift": "aethericfrontiers:blocks/arcane_portal"
+  },
+  "elements": [
+    {
+      "name": "Portal base",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        3,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#trim",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#trim"
+        },
+        "north": {
+          "texture": "#trim",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#trim",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#trim",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#trim",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "name": "West portal pillar",
+      "from": [
+        0,
+        3,
+        0
+      ],
+      "to": [
+        3,
+        13,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#frame"
+        },
+        "up": {
+          "texture": "#frame"
+        },
+        "north": {
+          "texture": "#frame",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#frame",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#frame",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#frame"
+        }
+      }
+    },
+    {
+      "name": "East portal pillar",
+      "from": [
+        13,
+        3,
+        0
+      ],
+      "to": [
+        16,
+        13,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#frame"
+        },
+        "up": {
+          "texture": "#frame"
+        },
+        "north": {
+          "texture": "#frame",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#frame",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#frame"
+        },
+        "east": {
+          "texture": "#frame",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "name": "Portal lintel",
+      "from": [
+        0,
+        13,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#trim"
+        },
+        "up": {
+          "texture": "#trim",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#trim",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#trim",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#trim",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#trim",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "name": "Floating rift crystal",
+      "from": [
+        4,
+        3,
+        4
+      ],
+      "to": [
+        12,
+        13,
+        12
+      ],
+      "faces": {
+        "down": {
+          "texture": "#rift"
+        },
+        "up": {
+          "texture": "#rift"
+        },
+        "north": {
+          "texture": "#rift"
+        },
+        "south": {
+          "texture": "#rift"
+        },
+        "west": {
+          "texture": "#rift"
+        },
+        "east": {
+          "texture": "#rift"
+        }
+      }
+    }
+  ]
 }

@@ -1,8 +1,8 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "aethericfrontiers:blocks/industrial_atlas",
-    "atlas": "aethericfrontiers:blocks/industrial_atlas"
+    "particle": "aethericfrontiers:blocks/osmium_ore",
+    "atlas": "aethericfrontiers:blocks/osmium_ore"
   },
   "elements": [
     {
@@ -20,55 +20,55 @@
         "down": {
           "texture": "#atlas",
           "uv": [
-            4.5,
-            4.5,
-            5.5,
-            5.5
+            0,
+            0,
+            16,
+            16
           ]
         },
         "up": {
           "texture": "#atlas",
           "uv": [
-            4.5,
-            4.5,
-            5.5,
-            5.5
+            0,
+            0,
+            16,
+            16
           ]
         },
         "north": {
           "texture": "#atlas",
           "uv": [
-            4.5,
-            4.5,
-            5.5,
-            5.5
+            0,
+            0,
+            16,
+            16
           ]
         },
         "south": {
           "texture": "#atlas",
           "uv": [
-            4.5,
-            4.5,
-            5.5,
-            5.5
+            0,
+            0,
+            16,
+            16
           ]
         },
         "west": {
           "texture": "#atlas",
           "uv": [
-            4.5,
-            4.5,
-            5.5,
-            5.5
+            0,
+            0,
+            16,
+            16
           ]
         },
         "east": {
           "texture": "#atlas",
           "uv": [
-            4.5,
-            4.5,
-            5.5,
-            5.5
+            0,
+            0,
+            16,
+            16
           ]
         }
       }

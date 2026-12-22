@@ -54,8 +54,8 @@ public final class ClientRegistryEvents {
         Item oreItem = Item.getItemFromBlock(ModBlocks.AETHERIC_ORE);
         for (OreType type : OreType.values()) {
             ModelLoader.setCustomModelResourceLocation(oreItem, type.getMetadata(),
-                    new ModelResourceLocation(ModBlocks.AETHERIC_ORE.getRegistryName(),
-                            "type=" + type.getName()));
+                    new ModelResourceLocation(AethericFrontiers.MODID + ":"
+                            + type.getName() + "_ore", "inventory"));
         }
 
         Item industrialMachines = Item.getItemFromBlock(ModBlocks.INDUSTRIAL_MACHINE);

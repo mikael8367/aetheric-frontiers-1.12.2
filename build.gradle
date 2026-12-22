@@ -45,6 +45,17 @@ dependencies {
     testImplementation fg.deobf('maven.modrinth:Ce6I4WUE:KIzASRO5')
 }
 
+// ForgeGradle 3.x can put a Side enum containing BUKKIT ahead of FML's
+// expected CLIENT/SERVER-only enum at runtime. Use the compatible MergeTool.
+configurations.all {
+    resolutionStrategy.eachDependency { details ->
+        if (details.requested.group == 'net.minecraftforge'
+                && details.requested.name == 'mergetool') {
+            details.useVersion '0.2.3.3'
+        }
+    }
+}
+
 test {
     useJUnit()
 }
@@ -74,6 +85,17 @@ jar {
 jar.finalizedBy('reobfJar')
 
 afterEvaluate {
+    tasks.matching { it.name == 'runClient' || it.name == 'runServer' }.all { task ->
+        task.doFirst {
+            File compatibleMergeTool = configurations.runtimeClasspath.files.find {
+                it.name == 'mergetool-0.2.3.3-forge.jar'
+            }
+            if (compatibleMergeTool == null) {
+                throw new GradleException('Compatible MergeTool 0.2.3.3 was not resolved')
+            }
+            task.classpath = files(compatibleMergeTool) + task.classpath
+        }
+    }
     tasks.getByName('reobfJar').doLast {
         File archive = jar.archivePath
         File temporary = new File(archive.parentFile, archive.name + '.normalized')

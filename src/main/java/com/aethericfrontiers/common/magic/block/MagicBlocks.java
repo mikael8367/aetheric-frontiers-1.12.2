@@ -14,15 +14,21 @@ import net.minecraft.block.BlockContainer;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.IStringSerializable;
+import net.minecraft.util.EnumParticleTypes;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
+
+import java.util.List;
+import java.util.Random;
 
 public final class MagicBlocks {
     public static final MagicOreBlock MAGIC_ORE = new MagicOreBlock();
@@ -117,6 +123,16 @@ public final class MagicBlocks {
     }
 
     public static final class InfusionPedestalBlock extends BlockContainer {
+        private static final AxisAlignedBB BASE = box(0, 0, 0, 16, 2, 16);
+        private static final AxisAlignedBB BAND = box(1, 2, 1, 15, 3, 15);
+        private static final AxisAlignedBB SHAFT = box(5, 3, 5, 11, 11, 11);
+        private static final AxisAlignedBB CROWN = box(2, 11, 2, 14, 13, 14);
+        private static final AxisAlignedBB CORE = box(6, 13, 6, 10, 16, 10);
+        private static final AxisAlignedBB[] CORNER_STONES = {
+                box(3, 13, 3, 5, 15, 5), box(11, 13, 3, 13, 15, 5),
+                box(3, 13, 11, 5, 15, 13), box(11, 13, 11, 13, 15, 13)
+        };
+
         private InfusionPedestalBlock() {
             super(Material.ROCK);
             setRegistryName(AethericFrontiers.MODID, "infusion_pedestal");
@@ -124,6 +140,24 @@ public final class MagicBlocks {
             setCreativeTab(ModItems.MAGIC_TAB);
             setHardness(2.5F);
             setResistance(7.0F);
+        }
+        private static AxisAlignedBB box(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+            return new AxisAlignedBB(minX / 16.0D, minY / 16.0D, minZ / 16.0D,
+                    maxX / 16.0D, maxY / 16.0D, maxZ / 16.0D);
+        }
+        @Override public boolean isOpaqueCube(IBlockState state) { return false; }
+        @Override public boolean isFullCube(IBlockState state) { return false; }
+        @Override public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos,
+                                                    AxisAlignedBB entityBox, List<AxisAlignedBB> collidingBoxes,
+                                                    Entity entityIn, boolean isActualState) {
+            addCollisionBoxToList(pos, entityBox, collidingBoxes, BASE);
+            addCollisionBoxToList(pos, entityBox, collidingBoxes, BAND);
+            addCollisionBoxToList(pos, entityBox, collidingBoxes, SHAFT);
+            addCollisionBoxToList(pos, entityBox, collidingBoxes, CROWN);
+            addCollisionBoxToList(pos, entityBox, collidingBoxes, CORE);
+            for (AxisAlignedBB cornerStone : CORNER_STONES) {
+                addCollisionBoxToList(pos, entityBox, collidingBoxes, cornerStone);
+            }
         }
         @Override public TileEntity createNewTileEntity(World world, int meta) { return new TileEntityInfusionPedestal(); }
         @Override public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
@@ -145,6 +179,19 @@ public final class MagicBlocks {
         }
         @Override public boolean isOpaqueCube(IBlockState state) { return false; }
         @Override public boolean isFullCube(IBlockState state) { return false; }
+        @Override public void randomDisplayTick(IBlockState state, World world, BlockPos pos, Random random) {
+            if (!world.isRemote || random.nextInt(3) != 0) return;
+            double x = pos.getX() + 0.32D + random.nextDouble() * 0.36D;
+            double y = pos.getY() + 0.32D + random.nextDouble() * 0.5D;
+            double z = pos.getZ() + 0.32D + random.nextDouble() * 0.36D;
+            world.spawnParticle(EnumParticleTypes.PORTAL, x, y, z,
+                    (random.nextDouble() - 0.5D) * 0.018D,
+                    (random.nextDouble() - 0.5D) * 0.018D,
+                    (random.nextDouble() - 0.5D) * 0.018D);
+            if (random.nextInt(4) == 0) {
+                world.spawnParticle(EnumParticleTypes.SPELL_WITCH, x, y, z, 0.0D, 0.015D, 0.0D);
+            }
+        }
         @Override public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
                                                   EnumHand hand, EnumFacing face, float hitX, float hitY, float hitZ) {
             if (world.isRemote) return true;

@@ -2,8 +2,8 @@
   "parent": "minecraft:block/block",
   "gui_light": "front",
   "textures": {
-    "particle": "aethericfrontiers:blocks/industrial_atlas",
-    "atlas": "aethericfrontiers:blocks/industrial_atlas"
+    "particle": "aethericfrontiers:items/silver_ingot",
+    "atlas": "aethericfrontiers:items/silver_ingot"
   },
   "elements": [
     {
@@ -21,19 +21,19 @@
         "north": {
           "texture": "#atlas",
           "uv": [
-            10.5,
-            12.5,
-            11.5,
-            13.5
+            0,
+            0,
+            16,
+            16
           ]
         },
         "south": {
           "texture": "#atlas",
           "uv": [
-            10.5,
-            12.5,
-            11.5,
-            13.5
+            0,
+            0,
+            16,
+            16
           ]
         }
       }
