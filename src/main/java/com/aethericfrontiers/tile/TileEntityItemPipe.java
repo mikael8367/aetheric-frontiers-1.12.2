@@ -42,6 +42,16 @@ public class TileEntityItemPipe extends TileEntity implements ITickable {
         Endpoint(TileEntity tile, EnumFacing face) { this.tile = tile; this.face = face; }
     }
 
+    private boolean isNetworkLeader(List<BlockPos> network) {
+        for (BlockPos candidate : network) {
+            if (candidate.getX() < pos.getX()
+                    || (candidate.getX() == pos.getX() && candidate.getY() < pos.getY())
+                    || (candidate.getX() == pos.getX() && candidate.getY() == pos.getY()
+                        && candidate.getZ() < pos.getZ())) return false;
+        }
+        return true;
+    }
+
     @Override public void update() {
         if (world == null || world.isRemote || isInvalid() || ++cooldown < getTickInterval()) return;
         cooldown = 0;
@@ -68,6 +78,10 @@ public class TileEntityItemPipe extends TileEntity implements ITickable {
                 }
             }
         }
+
+        // Only the lexicographically first pipe owns this network tick. This prevents every
+        // segment from independently moving items and multiplying the advertised rate.
+        if (!queue.isEmpty() || !isNetworkLeader(network)) return;
 
         int transferred = 0;
         int limit = getTransferCount();

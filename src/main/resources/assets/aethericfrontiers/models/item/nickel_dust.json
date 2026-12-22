@@ -1,6 +1,42 @@
 {
-  "parent": "item/generated",
+  "parent": "minecraft:block/block",
+  "gui_light": "front",
   "textures": {
-    "layer0": "minecraft:items/redstone"
-  }
+    "particle": "aethericfrontiers:blocks/industrial_atlas",
+    "atlas": "aethericfrontiers:blocks/industrial_atlas"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7.5
+      ],
+      "to": [
+        16,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#atlas",
+          "uv": [
+            12.5,
+            10.5,
+            13.5,
+            11.5
+          ]
+        },
+        "south": {
+          "texture": "#atlas",
+          "uv": [
+            12.5,
+            10.5,
+            13.5,
+            11.5
+          ]
+        }
+      }
+    }
+  ]
 }

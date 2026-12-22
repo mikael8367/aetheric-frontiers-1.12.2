@@ -2,6 +2,7 @@ package com.aethericfrontiers.client;
 
 import com.aethericfrontiers.AethericFrontiers;
 import com.aethericfrontiers.common.block.IndustrialMachineType;
+import com.aethericfrontiers.common.block.OreType;
 import com.aethericfrontiers.block.BlockGenerator;
 import com.aethericfrontiers.block.ModBlocks;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
@@ -13,54 +14,55 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 @Mod.EventBusSubscriber(modid = AethericFrontiers.MODID, value = net.minecraftforge.fml.relauncher.Side.CLIENT)
 public final class ClientModelRegistry {
-    private ClientModelRegistry() {}
+    private ClientModelRegistry() { }
+
+    private static void model(Item item, int metadata, String path, String variant) {
+        if (item != null) ModelLoader.setCustomModelResourceLocation(item, metadata,
+                new ModelResourceLocation(AethericFrontiers.MODID + ":" + path, variant));
+    }
 
     @SubscribeEvent
     public static void registerModels(ModelRegistryEvent event) {
-        if (ModBlocks.ENERGY_CABLE != null) {
-            Item cableItem = Item.getItemFromBlock(ModBlocks.ENERGY_CABLE);
-            if (cableItem != null) ModelLoader.setCustomModelResourceLocation(cableItem, 0,
-                    new ModelResourceLocation(AethericFrontiers.MODID + ":energy_cable", "inventory"));
+        if (ModBlocks.GENERATOR != null) {
+            Item generatorItem = Item.getItemFromBlock(ModBlocks.GENERATOR);
+            for (int meta = 0; meta < BlockGenerator.GeneratorType.values().length; meta++) {
+                String name = BlockGenerator.GeneratorType.values()[meta].getName();
+                model(generatorItem, meta, "generator_" + name, "inventory");
+            }
+            Item casingItem = Item.getItemFromBlock(ModBlocks.REACTOR_CASING);
+            model(casingItem, 0, "reactor_casing", "inventory");
         }
-        if (ModBlocks.GENERATOR == null) return;
-        Item casingItem = Item.getItemFromBlock(ModBlocks.REACTOR_CASING);
-        if (casingItem != null) ModelLoader.setCustomModelResourceLocation(casingItem, 0,
-                new ModelResourceLocation(AethericFrontiers.MODID + ":reactor_casing", "inventory"));
-        Item item = Item.getItemFromBlock(ModBlocks.GENERATOR);
-        for (int meta = 0; meta < BlockGenerator.GeneratorType.values().length; meta++) {
-            String name = BlockGenerator.GeneratorType.values()[meta].getName();
-            ModelLoader.setCustomModelResourceLocation(item, meta,
-                    new ModelResourceLocation(AethericFrontiers.MODID + ":generator_" + name, "inventory"));
-        }
+
         Item machineItem = Item.getItemFromBlock(
                 com.aethericfrontiers.common.registry.ModBlocks.INDUSTRIAL_MACHINE);
-        for (IndustrialMachineType type : IndustrialMachineType.values()) {
-            ModelLoader.setCustomModelResourceLocation(machineItem, type.getMetadata(),
-                    new ModelResourceLocation(AethericFrontiers.MODID + ":" + type.getName(), "inventory"));
-        }
-        Item batteryItem = Item.getItemFromBlock(com.aethericfrontiers.common.registry.ModBlocks.ENERGY_BATTERY);
-        for (int meta = 0; meta < 3; meta++) ModelLoader.setCustomModelResourceLocation(batteryItem, meta,
-                new ModelResourceLocation(AethericFrontiers.MODID + ":energy_battery_" + new String[]{"basic", "advanced", "elite"}[meta], "inventory"));
-        Item basicCable = Item.getItemFromBlock(ModBlocks.ENERGY_CABLE);
-        if (basicCable != null) ModelLoader.setCustomModelResourceLocation(basicCable, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":energy_cable", "inventory"));
-        Item reinforcedCable = Item.getItemFromBlock(ModBlocks.ENERGY_CABLE_REINFORCED);
-        if (reinforcedCable != null) ModelLoader.setCustomModelResourceLocation(reinforcedCable, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":energy_cable_reinforced", "inventory"));
-        Item advancedCable = Item.getItemFromBlock(ModBlocks.ENERGY_CABLE_ADVANCED);
-        if (advancedCable != null) ModelLoader.setCustomModelResourceLocation(advancedCable, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":energy_cable_advanced", "inventory"));
-        Item itemPipe = Item.getItemFromBlock(ModBlocks.ITEM_PIPE);
-        if (itemPipe != null) ModelLoader.setCustomModelResourceLocation(itemPipe, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":item_pipe", "inventory"));
-        Item fluidPipe = Item.getItemFromBlock(ModBlocks.FLUID_PIPE);
-        if (fluidPipe != null) ModelLoader.setCustomModelResourceLocation(fluidPipe, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":fluid_pipe", "inventory"));
-        Item reinforcedItemPipe = Item.getItemFromBlock(ModBlocks.ITEM_PIPE_REINFORCED);
-        if (reinforcedItemPipe != null) ModelLoader.setCustomModelResourceLocation(reinforcedItemPipe, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":item_pipe_reinforced", "inventory"));
-        Item advancedItemPipe = Item.getItemFromBlock(ModBlocks.ITEM_PIPE_ADVANCED);
-        if (advancedItemPipe != null) ModelLoader.setCustomModelResourceLocation(advancedItemPipe, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":item_pipe_advanced", "inventory"));
-        Item reinforcedFluidPipe = Item.getItemFromBlock(ModBlocks.FLUID_PIPE_REINFORCED);
-        if (reinforcedFluidPipe != null) ModelLoader.setCustomModelResourceLocation(reinforcedFluidPipe, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":fluid_pipe_reinforced", "inventory"));
-        Item advancedFluidPipe = Item.getItemFromBlock(ModBlocks.FLUID_PIPE_ADVANCED);
-        if (advancedFluidPipe != null) ModelLoader.setCustomModelResourceLocation(advancedFluidPipe, 0, new ModelResourceLocation(AethericFrontiers.MODID + ":fluid_pipe_advanced", "inventory"));
-        Item tankItem = Item.getItemFromBlock(com.aethericfrontiers.common.registry.ModBlocks.FLUID_TANK);
-        for (int meta = 0; meta < 3; meta++) ModelLoader.setCustomModelResourceLocation(tankItem, meta,
-                new ModelResourceLocation(AethericFrontiers.MODID + ":fluid_tank_" + new String[]{"basic", "advanced", "industrial"}[meta], "inventory"));
+        for (IndustrialMachineType type : IndustrialMachineType.values())
+            model(machineItem, type.getMetadata(), type.getName(), "inventory");
+
+        Item oreItem = Item.getItemFromBlock(
+                com.aethericfrontiers.common.registry.ModBlocks.AETHERIC_ORE);
+        for (OreType type : OreType.values())
+            model(oreItem, type.getMetadata(), "aetheric_ore", "type=" + type.getName());
+
+        Item batteryItem = Item.getItemFromBlock(
+                com.aethericfrontiers.common.registry.ModBlocks.ENERGY_BATTERY);
+        String[] batteryTiers = {"basic", "advanced", "elite"};
+        for (int meta = 0; meta < batteryTiers.length; meta++)
+            model(batteryItem, meta, "energy_battery_" + batteryTiers[meta], "inventory");
+
+        Item tankItem = Item.getItemFromBlock(
+                com.aethericfrontiers.common.registry.ModBlocks.FLUID_TANK);
+        String[] tankTiers = {"basic", "advanced", "industrial"};
+        for (int meta = 0; meta < tankTiers.length; meta++)
+            model(tankItem, meta, "fluid_tank_" + tankTiers[meta], "inventory");
+
+        model(Item.getItemFromBlock(ModBlocks.ENERGY_CABLE), 0, "energy_cable", "inventory");
+        model(Item.getItemFromBlock(ModBlocks.ENERGY_CABLE_REINFORCED), 0, "energy_cable_reinforced", "inventory");
+        model(Item.getItemFromBlock(ModBlocks.ENERGY_CABLE_ADVANCED), 0, "energy_cable_advanced", "inventory");
+        model(Item.getItemFromBlock(ModBlocks.ITEM_PIPE), 0, "item_pipe", "inventory");
+        model(Item.getItemFromBlock(ModBlocks.ITEM_PIPE_REINFORCED), 0, "item_pipe_reinforced", "inventory");
+        model(Item.getItemFromBlock(ModBlocks.ITEM_PIPE_ADVANCED), 0, "item_pipe_advanced", "inventory");
+        model(Item.getItemFromBlock(ModBlocks.FLUID_PIPE), 0, "fluid_pipe", "inventory");
+        model(Item.getItemFromBlock(ModBlocks.FLUID_PIPE_REINFORCED), 0, "fluid_pipe_reinforced", "inventory");
+        model(Item.getItemFromBlock(ModBlocks.FLUID_PIPE_ADVANCED), 0, "fluid_pipe_advanced", "inventory");
     }
 }

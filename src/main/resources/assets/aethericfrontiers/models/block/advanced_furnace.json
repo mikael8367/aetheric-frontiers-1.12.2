@@ -1,9 +1,8 @@
 {
-  "ambientocclusion": true,
+  "parent": "minecraft:block/block",
   "textures": {
-    "particle": "aethericfrontiers:blocks/industrial_crusher",
-    "side": "aethericfrontiers:blocks/industrial_crusher",
-    "top": "aethericfrontiers:blocks/conflux_core"
+    "particle": "aethericfrontiers:blocks/industrial_atlas",
+    "atlas": "aethericfrontiers:blocks/industrial_atlas"
   },
   "elements": [
     {
@@ -14,59 +13,131 @@
       ],
       "to": [
         15,
-        13,
+        14,
         15
       ],
       "faces": {
         "down": {
-          "texture": "#side"
+          "texture": "#atlas",
+          "uv": [
+            4.5,
+            0.5,
+            5.5,
+            1.5
+          ]
         },
         "up": {
-          "texture": "#side"
+          "texture": "#atlas",
+          "uv": [
+            4.5,
+            0.5,
+            5.5,
+            1.5
+          ]
         },
         "north": {
-          "texture": "#side"
+          "texture": "#atlas",
+          "uv": [
+            4.5,
+            0.5,
+            5.5,
+            1.5
+          ]
         },
         "south": {
-          "texture": "#side"
+          "texture": "#atlas",
+          "uv": [
+            4.5,
+            0.5,
+            5.5,
+            1.5
+          ]
         },
         "west": {
-          "texture": "#side"
+          "texture": "#atlas",
+          "uv": [
+            4.5,
+            0.5,
+            5.5,
+            1.5
+          ]
         },
         "east": {
-          "texture": "#side"
+          "texture": "#atlas",
+          "uv": [
+            4.5,
+            0.5,
+            5.5,
+            1.5
+          ]
         }
       }
     },
     {
       "from": [
-        5,
-        13,
-        5
+        3,
+        14,
+        3
       ],
       "to": [
-        11,
+        13,
         16,
-        11
+        13
       ],
       "faces": {
         "down": {
-          "texture": "#top"
+          "texture": "#atlas",
+          "uv": [
+            4.5,
+            0.5,
+            5.5,
+            1.5
+          ]
         },
         "up": {
-          "texture": "#top"
+          "texture": "#atlas",
+          "uv": [
+            4.5,
+            0.5,
+            5.5,
+            1.5
+          ]
         },
         "north": {
-          "texture": "#top"
+          "texture": "#atlas",
+          "uv": [
+            4.5,
+            0.5,
+            5.5,
+            1.5
+          ]
         },
         "south": {
-          "texture": "#top"
+          "texture": "#atlas",
+          "uv": [
+            4.5,
+            0.5,
+            5.5,
+            1.5
+          ]
         },
         "west": {
-          "texture": "#top"
+          "texture": "#atlas",
+          "uv": [
+            4.5,
+            0.5,
+            5.5,
+            1.5
+          ]
         },
         "east": {
-          "texture": "#top"
+          "texture": "#atlas",
+          "uv": [
+            4.5,
+            0.5,
+            5.5,
+            1.5
+          ]
         }
       }
     },
@@ -82,55 +153,59 @@
         1
       ],
       "faces": {
-        "down": {
-          "texture": "#top"
-        },
-        "up": {
-          "texture": "#top"
-        },
         "north": {
-          "texture": "#top"
+          "texture": "#atlas",
+          "uv": [
+            4.5,
+            0.5,
+            5.5,
+            1.5
+          ]
         },
         "south": {
-          "texture": "#top"
+          "texture": "#atlas",
+          "uv": [
+            4.5,
+            0.5,
+            5.5,
+            1.5
+          ]
         },
         "west": {
-          "texture": "#top"
+          "texture": "#atlas",
+          "uv": [
+            4.5,
+            0.5,
+            5.5,
+            1.5
+          ]
         },
         "east": {
-          "texture": "#top"
-        }
-      }
-    },
-    {
-      "from": [
-        6,
-        6,
-        1
-      ],
-      "to": [
-        10,
-        9,
-        2
-      ],
-      "faces": {
-        "down": {
-          "texture": "#side"
+          "texture": "#atlas",
+          "uv": [
+            4.5,
+            0.5,
+            5.5,
+            1.5
+          ]
         },
         "up": {
-          "texture": "#side"
+          "texture": "#atlas",
+          "uv": [
+            4.5,
+            0.5,
+            5.5,
+            1.5
+          ]
         },
-        "north": {
-          "texture": "#side"
-        },
-        "south": {
-          "texture": "#side"
-        },
-        "west": {
-          "texture": "#side"
-        },
-        "east": {
-          "texture": "#side"
+        "down": {
+          "texture": "#atlas",
+          "uv": [
+            4.5,
+            0.5,
+            5.5,
+            1.5
+          ]
         }
       }
     }

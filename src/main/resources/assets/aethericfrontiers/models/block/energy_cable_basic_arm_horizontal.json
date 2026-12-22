@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "aethericfrontiers:blocks/industrial_atlas",
+    "atlas": "aethericfrontiers:blocks/industrial_atlas"
+  },
+  "elements": [
+    {
+      "from": [
+        8,
+        6,
+        6
+      ],
+      "to": [
+        16,
+        10,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#atlas",
+          "uv": [
+            2.5,
+            6.5,
+            3.5,
+            7.5
+          ]
+        },
+        "up": {
+          "texture": "#atlas",
+          "uv": [
+            2.5,
+            6.5,
+            3.5,
+            7.5
+          ]
+        },
+        "north": {
+          "texture": "#atlas",
+          "uv": [
+            2.5,
+            6.5,
+            3.5,
+            7.5
+          ]
+        },
+        "south": {
+          "texture": "#atlas",
+          "uv": [
+            2.5,
+            6.5,
+            3.5,
+            7.5
+          ]
+        },
+        "west": {
+          "texture": "#atlas",
+          "uv": [
+            2.5,
+            6.5,
+            3.5,
+            7.5
+          ]
+        },
+        "east": {
+          "texture": "#atlas",
+          "uv": [
+            2.5,
+            6.5,
+            3.5,
+            7.5
+          ]
+        }
+      }
+    }
+  ]
+}

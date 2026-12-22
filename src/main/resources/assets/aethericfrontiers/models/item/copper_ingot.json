@@ -1,1 +1,42 @@
-{"parent":"item/generated","textures":{"layer0":"minecraft:items/gold_ingot"}}
+{
+  "parent": "minecraft:block/block",
+  "gui_light": "front",
+  "textures": {
+    "particle": "aethericfrontiers:blocks/industrial_atlas",
+    "atlas": "aethericfrontiers:blocks/industrial_atlas"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7.5
+      ],
+      "to": [
+        16,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#atlas",
+          "uv": [
+            2.5,
+            10.5,
+            3.5,
+            11.5
+          ]
+        },
+        "south": {
+          "texture": "#atlas",
+          "uv": [
+            2.5,
+            10.5,
+            3.5,
+            11.5
+          ]
+        }
+      }
+    }
+  ]
+}
