@@ -9,7 +9,8 @@ import java.util.Arrays;
 import java.util.List;
 
 public final class MagicBiomeProvider extends BiomeProvider {
-    private final Biome[] biomes = {MagicBiomes.AETHER_GROVE, MagicBiomes.CRYSTAL_REACH, MagicBiomes.VOID_FLATS};
+    private static final Biome[] LEGACY_BIOMES = {
+            MagicBiomes.AETHER_GROVE, MagicBiomes.CRYSTAL_REACH, MagicBiomes.VOID_FLATS};
     private final List<Biome> spawnBiomes = Arrays.asList(MagicBiomes.AETHER_GROVE);
     private final long seed;
 
@@ -19,11 +20,26 @@ public final class MagicBiomeProvider extends BiomeProvider {
     }
 
     private Biome choose(int x, int z) {
+        return selectBiome(seed, x, z);
+    }
+
+    static Biome selectBiome(long seed, int x, int z) {
+        long mixed = regionHash(seed, x, z);
+        long newBiomeHash = mixed ^ (mixed >>> 17);
+        if (Math.floorMod(newBiomeHash, 13L) == 0L) return MagicBiomes.EMBER_EXPANSE;
+        return LEGACY_BIOMES[(int) Math.floorMod(mixed, (long) LEGACY_BIOMES.length)];
+    }
+
+    static Biome selectLegacyBiome(long seed, int x, int z) {
+        return LEGACY_BIOMES[(int) Math.floorMod(regionHash(seed, x, z), (long) LEGACY_BIOMES.length)];
+    }
+
+    private static long regionHash(long seed, int x, int z) {
         int regionX = Math.floorDiv(x, 192);
         int regionZ = Math.floorDiv(z, 192);
         long mixed = seed ^ (regionX * 341873128712L) ^ (regionZ * 132897987541L);
         mixed ^= mixed >>> 33; mixed *= 0xff51afd7ed558ccdL; mixed ^= mixed >>> 33;
-        return biomes[(int) Math.floorMod(mixed, (long) biomes.length)];
+        return mixed;
     }
 
     @Override public Biome getBiome(BlockPos pos) { return choose(pos.getX(), pos.getZ()); }

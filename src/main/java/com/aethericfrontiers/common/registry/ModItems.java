@@ -26,6 +26,7 @@ public final class ModItems {
     public static final Item GOLD_DUST = item("gold_dust");
     public static final Item AETHERIUM_INGOT = item("aetherium_ingot");
     public static final Item STEEL_INGOT = item("steel_ingot");
+    public static final Item AETHERITE_INGOT = item("aetherite_ingot");
     public static final Item COPPER_DUST = item("copper_dust");
     public static final Item TIN_DUST = item("tin_dust");
     public static final Item OSMIUM_DUST = item("osmium_dust");

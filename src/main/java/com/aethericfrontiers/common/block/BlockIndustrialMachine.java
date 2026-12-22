@@ -13,7 +13,8 @@ import net.minecraft.world.World;
 
 public final class BlockIndustrialMachine extends BlockAethericMachine {
     public static final net.minecraft.block.properties.PropertyEnum<IndustrialMachineType> TYPE =
-            net.minecraft.block.properties.PropertyEnum.create("type", IndustrialMachineType.class);
+            net.minecraft.block.properties.PropertyEnum.create("type", IndustrialMachineType.class,
+                    IndustrialMachineType.metadataVariants());
 
     public BlockIndustrialMachine() {
         super("industrial_machine", Material.IRON, 4.0F, ModGuiHandler.GUI_INDUSTRIAL_MACHINE);
@@ -43,7 +44,7 @@ public final class BlockIndustrialMachine extends BlockAethericMachine {
     @Override
     public void getSubBlocks(CreativeTabs tab, NonNullList<ItemStack> items) {
         if (tab == getCreativeTabToDisplayOn()) {
-            for (IndustrialMachineType type : IndustrialMachineType.values()) {
+            for (IndustrialMachineType type : IndustrialMachineType.metadataVariants()) {
                 items.add(new ItemStack(this, 1, type.getMetadata()));
             }
         }

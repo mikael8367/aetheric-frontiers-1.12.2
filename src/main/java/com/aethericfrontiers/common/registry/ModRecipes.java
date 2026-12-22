@@ -59,6 +59,12 @@ public final class ModRecipes {
         shaped("energized_smelter", machine(IndustrialMachineType.ENERGIZED_SMELTER),
                 "OFO", "GRG", "OFO", 'O', ModItems.OSMIUM_INGOT, 'F', Blocks.FURNACE,
                 'G', Items.GOLD_INGOT, 'R', Blocks.REDSTONE_BLOCK);
+        shaped("ore_grinder", new ItemStack(ModBlocks.ORE_GRINDER),
+                "III", "PDP", "IRI", 'I', Items.IRON_INGOT, 'P', Blocks.PISTON,
+                'D', Items.DIAMOND, 'R', Items.REDSTONE);
+        shaped("arcane_fusion_furnace", new ItemStack(ModBlocks.ARCANE_FUSION_FURNACE),
+                "SAS", "PFP", "SRS", 'S', ModItems.STEEL_INGOT, 'A', ModItems.AETHERIC_CRYSTAL,
+                'P', Blocks.PISTON, 'F', Blocks.FURNACE, 'R', Blocks.REDSTONE_BLOCK);
 
         GameRegistry.addSmelting(ModItems.IRON_DUST, new ItemStack(Items.IRON_INGOT), 0.7F);
         GameRegistry.addSmelting(ModItems.GOLD_DUST, new ItemStack(Items.GOLD_INGOT), 0.7F);

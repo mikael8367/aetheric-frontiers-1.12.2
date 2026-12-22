@@ -1,6 +1,7 @@
 package com.aethericfrontiers.common.tile;
 
 import com.aethericfrontiers.common.block.BlockIndustrialMachine;
+import com.aethericfrontiers.common.block.BlockIndustrialMachineUnit;
 import com.aethericfrontiers.common.block.IndustrialMachineType;
 import com.aethericfrontiers.common.registry.ModItems;
 import com.aethericfrontiers.common.registry.ModBlocks;
@@ -56,6 +57,9 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
     public IndustrialMachineType getMachineType() {
         if (world != null && pos != null) {
             IBlockState state = world.getBlockState(pos);
+            if (state.getBlock() instanceof BlockIndustrialMachineUnit) {
+                return ((BlockIndustrialMachineUnit) state.getBlock()).getMachineType();
+            }
             if (state.getBlock() instanceof BlockIndustrialMachine) {
                 return state.getValue(BlockIndustrialMachine.TYPE);
             }
@@ -70,6 +74,7 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
             case ELECTRIC_PUMP: return 0;
             case CROP_HARVESTER: return 4;
             case ALLOY_SMELTER: return 3;
+            case ARCANE_FUSION_FURNACE: return 3;
             default: return 2;
         }
     }
@@ -103,6 +108,11 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
             case ENRICHMENT_CHAMBER:
             case ORE_WASHER:
                 return index == 0 && getOreDust(stack, 1) != null;
+            case ORE_GRINDER:
+                return index == 0 && getOreDust(stack, 1) != null;
+            case ARCANE_FUSION_FURNACE:
+                return (index == 0 || index == 1)
+                        && (is(stack, ModItems.AETHERIC_CRYSTAL) || is(stack, ModItems.STEEL_INGOT));
             case ENERGIZED_SMELTER:
                 return index == 0 && getIngotFromDust(stack) != null;
             case AUTO_PLANTER:
@@ -130,9 +140,12 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
             case INDUCTION_FURNACE:
             case ENRICHMENT_CHAMBER:
             case ORE_WASHER:
+            case ORE_GRINDER:
             case ENERGIZED_SMELTER:
                 return index == 1;
             case ALLOY_SMELTER:
+                return index == 2;
+            case ARCANE_FUSION_FURNACE:
                 return index == 2;
             case AUTOMATED_MINER:
                 return index == 0 || index == 1;
@@ -439,9 +452,19 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
                 ItemStack enrichedDust = getOreDust(first, 2);
                 if (enrichedDust != null) return new ProcessingRecipe(1, 0, 1, enrichedDust, 10, 80);
                 break;
+            case ORE_GRINDER:
+                ItemStack groundDust = getOreDust(first, 2);
+                if (groundDust != null) return new ProcessingRecipe(1, 0, 1, groundDust, 8, 100);
+                break;
             case ORE_WASHER:
                 ItemStack washedDust = getOreDust(first, 3);
                 if (washedDust != null) return new ProcessingRecipe(1, 0, 1, washedDust, 14, 100);
+                break;
+            case ARCANE_FUSION_FURNACE:
+                boolean fusionInputs = (is(first, ModItems.AETHERIC_CRYSTAL) && is(second, ModItems.STEEL_INGOT))
+                        || (is(first, ModItems.STEEL_INGOT) && is(second, ModItems.AETHERIC_CRYSTAL));
+                if (fusionInputs) return new ProcessingRecipe(1, 1, 2,
+                        new ItemStack(ModItems.AETHERITE_INGOT), 24, 160);
                 break;
             case COMPOSTER:
                 if (isCompostable(first) && first.getCount() >= 4)

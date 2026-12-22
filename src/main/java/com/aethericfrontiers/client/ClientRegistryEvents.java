@@ -24,11 +24,13 @@ public final class ClientRegistryEvents {
 
     @SubscribeEvent
     public static void registerModels(ModelRegistryEvent event) {
+        ClientModelRegistry.registerModels();
         register(ModItems.AETHERIC_CRYSTAL);
         register(ModItems.IRON_DUST);
         register(ModItems.GOLD_DUST);
         register(ModItems.AETHERIUM_INGOT);
         register(ModItems.STEEL_INGOT);
+        register(ModItems.AETHERITE_INGOT);
         register(ModItems.COPPER_DUST);
         register(ModItems.TIN_DUST);
         register(ModItems.OSMIUM_DUST);
@@ -50,6 +52,8 @@ public final class ClientRegistryEvents {
         registerBlock(ModBlocks.CONFLUX_CORE);
         registerBlock(ModBlocks.INDUSTRIAL_CRUSHER);
         registerBlock(ModBlocks.ARCANE_ALTAR);
+        registerBlock(ModBlocks.ORE_GRINDER);
+        registerBlock(ModBlocks.ARCANE_FUSION_FURNACE);
 
         Item oreItem = Item.getItemFromBlock(ModBlocks.AETHERIC_ORE);
         for (OreType type : OreType.values()) {
@@ -59,7 +63,7 @@ public final class ClientRegistryEvents {
         }
 
         Item industrialMachines = Item.getItemFromBlock(ModBlocks.INDUSTRIAL_MACHINE);
-        for (IndustrialMachineType type : IndustrialMachineType.values()) {
+        for (IndustrialMachineType type : IndustrialMachineType.metadataVariants()) {
             ModelLoader.setCustomModelResourceLocation(industrialMachines, type.getMetadata(),
                     new ModelResourceLocation(AethericFrontiers.MODID + ":" + type.getName(), "inventory"));
         }

@@ -2,6 +2,10 @@ package com.aethericfrontiers.common.block;
 
 import net.minecraft.util.IStringSerializable;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 public enum IndustrialMachineType implements IStringSerializable {
     COMPRESSOR(0, "compressor"),
     ALLOY_SMELTER(1, "alloy_smelter"),
@@ -18,7 +22,19 @@ public enum IndustrialMachineType implements IStringSerializable {
     ENERGIZED_SMELTER(12, "energized_smelter"),
     AUTO_PLANTER(13, "auto_planter"),
     CROP_HARVESTER(14, "crop_harvester"),
-    COMPOSTER(15, "composter");
+    COMPOSTER(15, "composter"),
+    ORE_GRINDER(-1, "ore_grinder"),
+    ARCANE_FUSION_FURNACE(-1, "arcane_fusion_furnace");
+
+    private static final List<IndustrialMachineType> METADATA_VARIANTS;
+
+    static {
+        List<IndustrialMachineType> variants = new ArrayList<IndustrialMachineType>();
+        for (IndustrialMachineType type : values()) {
+            if (type.hasMetadataVariant()) variants.add(type);
+        }
+        METADATA_VARIANTS = Collections.unmodifiableList(variants);
+    }
 
     private final int metadata;
     private final String name;
@@ -30,11 +46,15 @@ public enum IndustrialMachineType implements IStringSerializable {
 
     public int getMetadata() { return metadata; }
 
+    public boolean hasMetadataVariant() { return metadata >= 0 && metadata <= 15; }
+
+    public static List<IndustrialMachineType> metadataVariants() { return METADATA_VARIANTS; }
+
     @Override
     public String getName() { return name; }
 
     public static IndustrialMachineType byMetadata(int metadata) {
-        for (IndustrialMachineType type : values()) {
+        for (IndustrialMachineType type : METADATA_VARIANTS) {
             if (type.metadata == metadata) return type;
         }
         return COMPRESSOR;

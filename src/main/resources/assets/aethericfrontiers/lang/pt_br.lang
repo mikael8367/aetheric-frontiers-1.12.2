@@ -246,3 +246,15 @@ item.aethericfrontiers.platinum_ingot.name=Lingote de Platina
 tile.aethericfrontiers.aetheric_ore.nickel.name=Minério de Níquel
 tile.aethericfrontiers.aetheric_ore.lithium.name=Minério de Lítio
 tile.aethericfrontiers.aetheric_ore.platinum.name=Minério de Platina
+
+item.aethericfrontiers.aetherite_ingot.name=Lingote Aetherite
+item.aethericfrontiers.aetherite_helmet.name=Elmo Aetherite
+item.aethericfrontiers.aetherite_chestplate.name=Peitoral Aetherite
+item.aethericfrontiers.aetherite_leggings.name=Calças Aetherite
+item.aethericfrontiers.aetherite_boots.name=Botas Aetherite
+tile.aethericfrontiers.ore_grinder.name=Britador de Minérios
+container.aethericfrontiers.ore_grinder=Britador de Minérios
+tile.aethericfrontiers.arcane_fusion_furnace.name=Forno de Fusão Arcana
+container.aethericfrontiers.arcane_fusion_furnace=Forno de Fusão Arcana
+biome.aethericfrontiers.aetheric_marsh.name=Brejo Aetheric
+biome.aethericfrontiers.ember_expanse.name=Extensão das Brasas

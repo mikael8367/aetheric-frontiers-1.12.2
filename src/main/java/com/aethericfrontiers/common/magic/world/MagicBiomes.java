@@ -21,14 +21,18 @@ public final class MagicBiomes {
             Blocks.END_STONE.getDefaultState(), Blocks.END_STONE.getDefaultState(), 0xA781E8, 0xE3A9FF, 0x5855A8);
     public static final Biome VOID_FLATS = new MagicBiome("void_flats", 0.4F, 0.0F,
             Blocks.PURPUR_BLOCK.getDefaultState(), Blocks.END_STONE.getDefaultState(), 0x342449, 0x7145A8, 0x33204B);
+    public static final Biome EMBER_EXPANSE = new MagicBiome("ember_expanse", 1.8F, 0.0F,
+            Blocks.NETHERRACK.getDefaultState(), Blocks.NETHERRACK.getDefaultState(), 0x9C523D, 0x6F3D39, 0xC87955);
     private MagicBiomes() {}
 
     @SubscribeEvent
     public static void register(RegistryEvent.Register<Biome> event) {
-        event.getRegistry().registerAll(AETHER_GROVE, CRYSTAL_REACH, VOID_FLATS);
+        event.getRegistry().registerAll(AETHER_GROVE, CRYSTAL_REACH, VOID_FLATS, EMBER_EXPANSE);
         BiomeDictionary.addTypes(AETHER_GROVE, BiomeDictionary.Type.FOREST, BiomeDictionary.Type.LUSH, BiomeDictionary.Type.MAGICAL);
         BiomeDictionary.addTypes(CRYSTAL_REACH, BiomeDictionary.Type.COLD, BiomeDictionary.Type.SPARSE, BiomeDictionary.Type.MAGICAL);
         BiomeDictionary.addTypes(VOID_FLATS, BiomeDictionary.Type.SPOOKY, BiomeDictionary.Type.DEAD, BiomeDictionary.Type.MAGICAL);
+        BiomeDictionary.addTypes(EMBER_EXPANSE, BiomeDictionary.Type.HOT, BiomeDictionary.Type.DRY,
+                BiomeDictionary.Type.DEAD, BiomeDictionary.Type.MAGICAL);
     }
 
     private static final class MagicBiome extends Biome {
@@ -48,12 +52,28 @@ public final class MagicBiomes {
             spawnableMonsterList.clear();
             if (name.equals("aether_grove")) {
                 spawnableMonsterList.add(new SpawnListEntry(EntityArcaneElemental.class, 18, 1, 3));
+                decorator.treesPerChunk = 8;
+                decorator.grassPerChunk = 10;
+                decorator.flowersPerChunk = 4;
             } else if (name.equals("crystal_reach")) {
                 spawnableMonsterList.add(new SpawnListEntry(EntityRuneGuardian.class, 16, 1, 2));
                 spawnableMonsterList.add(new SpawnListEntry(EntityArcaneElemental.class, 8, 1, 2));
+                decorator.treesPerChunk = 1;
+                decorator.grassPerChunk = 2;
+                decorator.flowersPerChunk = 1;
+            } else if (name.equals("ember_expanse")) {
+                spawnableMonsterList.add(new SpawnListEntry(EntityArcaneElemental.class, 18, 1, 3));
+                spawnableMonsterList.add(new SpawnListEntry(EntityShadowWraith.class, 6, 1, 2));
+                decorator.treesPerChunk = 0;
+                decorator.grassPerChunk = 0;
+                decorator.deadBushPerChunk = 3;
+                decorator.flowersPerChunk = 1;
             } else {
                 spawnableMonsterList.add(new SpawnListEntry(EntityShadowWraith.class, 14, 1, 3));
                 spawnableMonsterList.add(new SpawnListEntry(EntityVoidCreature.class, 12, 1, 2));
+                decorator.treesPerChunk = 0;
+                decorator.grassPerChunk = 0;
+                decorator.deadBushPerChunk = 2;
             }
             spawnableCreatureList.clear();
             spawnableWaterCreatureList.clear();

@@ -94,6 +94,7 @@ public final class MagicRecipes {
             case SHADOW: return new ItemStack(MagicItems.VOID_CRYSTAL);
             case LIGHT: return new ItemStack(MagicItems.ELEMENTAL_GEMS[4]);
             case SUPREME: return new ItemStack(MagicItems.VOID_HEART);
+            case AETHERITE: return new ItemStack(ModItems.AETHERITE_INGOT);
             default: return new ItemStack(MagicItems.ARCANE_CRYSTAL);
         }
     }

@@ -21,6 +21,9 @@ public final class AethericOverworldBiomes {
     public static final Biome ASHEN_WASTES = new AethericBiome(
             "ashen_wastes", 1.65F, 0.0F, Blocks.SAND.getStateFromMeta(1),
             Blocks.HARDENED_CLAY.getDefaultState(), 0.08F, 0.16F, 0xA98975, 0x8D7166, 0xC58C72);
+    public static final Biome AETHERIC_MARSH = new AethericBiome(
+            "aetheric_marsh", 0.78F, 0.92F, Blocks.GRASS.getDefaultState(),
+            Blocks.DIRT.getDefaultState(), -0.08F, 0.06F, 0x4F9A72, 0x4A8159, 0x739AB6);
 
     private static boolean addedToOverworld;
 
@@ -28,13 +31,15 @@ public final class AethericOverworldBiomes {
 
     @SubscribeEvent
     public static void register(RegistryEvent.Register<Biome> event) {
-        event.getRegistry().registerAll(AETHERIC_FOREST, CRYSTAL_HIGHLANDS, ASHEN_WASTES);
+        event.getRegistry().registerAll(AETHERIC_FOREST, CRYSTAL_HIGHLANDS, ASHEN_WASTES, AETHERIC_MARSH);
         BiomeDictionary.addTypes(AETHERIC_FOREST, BiomeDictionary.Type.FOREST,
                 BiomeDictionary.Type.LUSH, BiomeDictionary.Type.MAGICAL);
         BiomeDictionary.addTypes(CRYSTAL_HIGHLANDS, BiomeDictionary.Type.COLD,
                 BiomeDictionary.Type.MOUNTAIN, BiomeDictionary.Type.SPARSE);
         BiomeDictionary.addTypes(ASHEN_WASTES, BiomeDictionary.Type.HOT,
                 BiomeDictionary.Type.DRY, BiomeDictionary.Type.DEAD);
+        BiomeDictionary.addTypes(AETHERIC_MARSH, BiomeDictionary.Type.SWAMP,
+                BiomeDictionary.Type.WET, BiomeDictionary.Type.LUSH, BiomeDictionary.Type.MAGICAL);
     }
 
     public static void registerOverworldBiomes() {
@@ -45,9 +50,12 @@ public final class AethericOverworldBiomes {
                 new BiomeManager.BiomeEntry(CRYSTAL_HIGHLANDS, 6));
         BiomeManager.addBiome(BiomeManager.BiomeType.WARM,
                 new BiomeManager.BiomeEntry(ASHEN_WASTES, 4));
+        BiomeManager.addBiome(BiomeManager.BiomeType.WARM,
+                new BiomeManager.BiomeEntry(AETHERIC_MARSH, 3));
         BiomeManager.addSpawnBiome(AETHERIC_FOREST);
         BiomeManager.addSpawnBiome(CRYSTAL_HIGHLANDS);
         BiomeManager.addSpawnBiome(ASHEN_WASTES);
+        BiomeManager.addSpawnBiome(AETHERIC_MARSH);
         addedToOverworld = true;
     }
 
@@ -78,6 +86,13 @@ public final class AethericOverworldBiomes {
                 decorator.treesPerChunk = 1;
                 decorator.grassPerChunk = 2;
                 decorator.flowersPerChunk = 1;
+            } else if ("aetheric_marsh".equals(name)) {
+                decorator.treesPerChunk = 2;
+                decorator.grassPerChunk = 6;
+                decorator.flowersPerChunk = 1;
+                decorator.waterlilyPerChunk = 2;
+                decorator.reedsPerChunk = 5;
+                decorator.mushroomsPerChunk = 1;
             } else {
                 decorator.treesPerChunk = 0;
                 decorator.grassPerChunk = 0;

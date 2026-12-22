@@ -23,13 +23,15 @@ public final class ModRegistry {
     public static void registerBlocks(RegistryEvent.Register<net.minecraft.block.Block> event) {
         event.getRegistry().registerAll(ModBlocks.CONFLUX_CORE, ModBlocks.INDUSTRIAL_CRUSHER,
                 ModBlocks.ARCANE_ALTAR, ModBlocks.INDUSTRIAL_MACHINE, ModBlocks.AETHERIC_ORE,
-                ModBlocks.ENERGY_BATTERY, ModBlocks.FLUID_TANK);
+                ModBlocks.ENERGY_BATTERY, ModBlocks.FLUID_TANK, ModBlocks.ORE_GRINDER,
+                ModBlocks.ARCANE_FUSION_FURNACE);
     }
 
     @SubscribeEvent
     public static void registerItems(RegistryEvent.Register<net.minecraft.item.Item> event) {
         event.getRegistry().registerAll(ModItems.AETHERIC_CRYSTAL, ModItems.IRON_DUST,
                 ModItems.GOLD_DUST, ModItems.AETHERIUM_INGOT, ModItems.STEEL_INGOT,
+                ModItems.AETHERITE_INGOT,
                 ModItems.COPPER_DUST, ModItems.TIN_DUST, ModItems.OSMIUM_DUST,
                 ModItems.URANIUM_DUST, ModItems.SILVER_DUST, ModItems.LEAD_DUST,
                 ModItems.COPPER_INGOT, ModItems.TIN_INGOT, ModItems.OSMIUM_INGOT,
@@ -43,6 +45,10 @@ public final class ModRegistry {
         event.getRegistry().register(new ItemBlock(ModBlocks.ARCANE_ALTAR)
                 .setRegistryName(ModBlocks.ARCANE_ALTAR.getRegistryName()).setCreativeTab(ModItems.MAGIC_TAB));
         event.getRegistry().register(new ItemBlockIndustrialMachine(ModBlocks.INDUSTRIAL_MACHINE));
+        event.getRegistry().register(new ItemBlock(ModBlocks.ORE_GRINDER)
+                .setRegistryName(ModBlocks.ORE_GRINDER.getRegistryName()).setCreativeTab(ModItems.MACHINES_TAB));
+        event.getRegistry().register(new ItemBlock(ModBlocks.ARCANE_FUSION_FURNACE)
+                .setRegistryName(ModBlocks.ARCANE_FUSION_FURNACE.getRegistryName()).setCreativeTab(ModItems.MACHINES_TAB));
         event.getRegistry().register(new ItemBlockStorage(ModBlocks.ENERGY_BATTERY));
         event.getRegistry().register(new ItemBlockStorage(ModBlocks.FLUID_TANK));
         event.getRegistry().register(new ItemBlockAethericOre(ModBlocks.AETHERIC_ORE)

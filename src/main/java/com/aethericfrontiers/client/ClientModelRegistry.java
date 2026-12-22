@@ -1,18 +1,12 @@
 package com.aethericfrontiers.client;
 
 import com.aethericfrontiers.AethericFrontiers;
-import com.aethericfrontiers.common.block.IndustrialMachineType;
-import com.aethericfrontiers.common.block.OreType;
 import com.aethericfrontiers.block.BlockGenerator;
 import com.aethericfrontiers.block.ModBlocks;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.item.Item;
 import net.minecraftforge.client.model.ModelLoader;
-import net.minecraftforge.client.event.ModelRegistryEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
-@Mod.EventBusSubscriber(modid = AethericFrontiers.MODID, value = net.minecraftforge.fml.relauncher.Side.CLIENT)
 public final class ClientModelRegistry {
     private ClientModelRegistry() { }
 
@@ -21,8 +15,7 @@ public final class ClientModelRegistry {
                 new ModelResourceLocation(AethericFrontiers.MODID + ":" + path, variant));
     }
 
-    @SubscribeEvent
-    public static void registerModels(ModelRegistryEvent event) {
+    public static void registerModels() {
         if (ModBlocks.GENERATOR != null) {
             Item generatorItem = Item.getItemFromBlock(ModBlocks.GENERATOR);
             for (int meta = 0; meta < BlockGenerator.GeneratorType.values().length; meta++) {
@@ -32,16 +25,6 @@ public final class ClientModelRegistry {
             Item casingItem = Item.getItemFromBlock(ModBlocks.REACTOR_CASING);
             model(casingItem, 0, "reactor_casing", "inventory");
         }
-
-        Item machineItem = Item.getItemFromBlock(
-                com.aethericfrontiers.common.registry.ModBlocks.INDUSTRIAL_MACHINE);
-        for (IndustrialMachineType type : IndustrialMachineType.values())
-            model(machineItem, type.getMetadata(), type.getName(), "inventory");
-
-        Item oreItem = Item.getItemFromBlock(
-                com.aethericfrontiers.common.registry.ModBlocks.AETHERIC_ORE);
-        for (OreType type : OreType.values())
-            model(oreItem, type.getMetadata(), "aetheric_ore", "type=" + type.getName());
 
         Item batteryItem = Item.getItemFromBlock(
                 com.aethericfrontiers.common.registry.ModBlocks.ENERGY_BATTERY);

@@ -248,3 +248,15 @@ item.aethericfrontiers.platinum_ingot.name=Platinum Ingot
 tile.aethericfrontiers.aetheric_ore.nickel.name=Nickel Ore
 tile.aethericfrontiers.aetheric_ore.lithium.name=Lithium Ore
 tile.aethericfrontiers.aetheric_ore.platinum.name=Platinum Ore
+
+item.aethericfrontiers.aetherite_ingot.name=Aetherite Ingot
+item.aethericfrontiers.aetherite_helmet.name=Aetherite Helmet
+item.aethericfrontiers.aetherite_chestplate.name=Aetherite Chestplate
+item.aethericfrontiers.aetherite_leggings.name=Aetherite Leggings
+item.aethericfrontiers.aetherite_boots.name=Aetherite Boots
+tile.aethericfrontiers.ore_grinder.name=Ore Grinder
+container.aethericfrontiers.ore_grinder=Ore Grinder
+tile.aethericfrontiers.arcane_fusion_furnace.name=Arcane Fusion Furnace
+container.aethericfrontiers.arcane_fusion_furnace=Arcane Fusion Furnace
+biome.aethericfrontiers.aetheric_marsh.name=Aetheric Marsh
+biome.aethericfrontiers.ember_expanse.name=Ember Expanse

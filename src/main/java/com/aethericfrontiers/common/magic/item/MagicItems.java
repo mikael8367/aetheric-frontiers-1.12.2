@@ -101,7 +101,8 @@ public final class MagicItems {
         ELEMENTAL("elemental", 16, 1, new int[]{2, 5, 6, 2}),
         SHADOW("shadow", 28, 2, new int[]{2, 5, 6, 2}),
         LIGHT("light", 24, 2, new int[]{2, 5, 6, 2}),
-        SUPREME("supreme_mystic", 60, 3, new int[]{3, 6, 8, 3});
+        SUPREME("supreme_mystic", 60, 3, new int[]{3, 6, 8, 3}),
+        AETHERITE("aetherite", 42, 4, new int[]{3, 6, 8, 3});
         private final String key;
         private final int manaCapacity;
         private final int manaRegeneration;
