@@ -63,4 +63,24 @@ public class ManaDataTest {
         data.setMagicExperience(-1);
         assertEquals(0, data.getMagicExperience());
     }
+
+    @Test
+    public void serializableManaProviderRoundTripsAllPlayerProgress() {
+        NBTTagCompound savedPlayerData = new NBTTagCompound();
+        savedPlayerData.setInteger("Mana", 73);
+        savedPlayerData.setInteger("MagicExperience", 359);
+        savedPlayerData.setLong("UnlockedSpells", (1L << 0) | (1L << 14));
+
+        ManaDataProvider provider = new ManaDataProvider();
+        provider.deserializeNBT(savedPlayerData);
+        NBTTagCompound serialized = provider.serializeNBT();
+
+        ManaDataProvider reloadedProvider = new ManaDataProvider();
+        reloadedProvider.deserializeNBT(serialized);
+        NBTTagCompound reloadedSave = reloadedProvider.serializeNBT();
+
+        assertEquals(73, reloadedSave.getInteger("Mana"));
+        assertEquals(359, reloadedSave.getInteger("MagicExperience"));
+        assertEquals((1L << 0) | (1L << 14), reloadedSave.getLong("UnlockedSpells"));
+    }
 }

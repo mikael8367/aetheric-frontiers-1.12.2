@@ -7,15 +7,23 @@ import com.aethericfrontiers.testutil.MinecraftTestBootstrap;
 import com.aethericfrontiers.common.magic.block.MagicBlocks;
 import com.aethericfrontiers.common.magic.item.MagicItems;
 import com.aethericfrontiers.common.magic.tile.TileEntityMagicMachine;
+import com.aethericfrontiers.tile.TileEntityGenerator;
 import net.minecraft.init.Items;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fluids.FluidRegistry;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidTank;
+import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 import org.junit.BeforeClass;
 import org.junit.Test;
+
+import java.lang.reflect.Field;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -32,6 +40,14 @@ public class TileEntityPersistenceTest {
                 new ResourceLocation("minecraft", "test_industrial_crusher"));
         GameRegistry.registerTileEntity(TileEntityArcaneAltar.class,
                 new ResourceLocation("minecraft", "test_arcane_altar"));
+        GameRegistry.registerTileEntity(TileEntityIndustrialMachine.class,
+                new ResourceLocation("minecraft", "test_industrial_machine"));
+        GameRegistry.registerTileEntity(TileEntityGenerator.class,
+                new ResourceLocation("minecraft", "test_generator_persistence"));
+        GameRegistry.registerTileEntity(TileEntityAethericFluidTank.class,
+                new ResourceLocation("minecraft", "test_fluid_tank"));
+        GameRegistry.registerTileEntity(InventoryPersistenceProbe.class,
+                new ResourceLocation("minecraft", "test_inventory_persistence"));
     }
 
     @Test
@@ -153,5 +169,118 @@ public class TileEntityPersistenceTest {
         assertEquals(Items.IRON_INGOT, induction.getOutput().getItem());
         assertEquals(24, induction.getEnergyPerTick());
         assertEquals(20, induction.getProcessTicks());
+    }
+
+    @Test
+    public void sharedInventoryPreservesStackMetadataAndTagThroughNbt() {
+        InventoryPersistenceProbe source = new InventoryPersistenceProbe();
+        ItemStack taggedCoal = new ItemStack(Items.COAL, 7, 1);
+        NBTTagCompound stackTag = new NBTTagCompound();
+        stackTag.setString("Marker", "persisted");
+        taggedCoal.setTagCompound(stackTag);
+        source.setInventorySlotContents(2, taggedCoal);
+
+        NBTTagCompound saved = source.writeToNBT(new NBTTagCompound());
+        InventoryPersistenceProbe restored = new InventoryPersistenceProbe();
+        restored.readFromNBT(saved);
+
+        ItemStack loaded = restored.getStackInSlot(2);
+        assertEquals(Items.COAL, loaded.getItem());
+        assertEquals(7, loaded.getCount());
+        assertEquals(1, loaded.getMetadata());
+        assertNotNull(loaded.getTagCompound());
+        assertEquals("persisted", loaded.getTagCompound().getString("Marker"));
+    }
+
+    @Test
+    public void generatorPreservesFuelHandlerInventoryAndEnergyThroughNbt() {
+        TileEntityGenerator source = new TileEntityGenerator(0);
+        source.setEnergy(12345.5D);
+        ItemStack fuel = new ItemStack(Items.COAL, 4, 1);
+        NBTTagCompound fuelTag = new NBTTagCompound();
+        fuelTag.setString("Marker", "generator-fuel");
+        fuel.setTagCompound(fuelTag);
+        assertTrue(source.getInventory().insertItem(0, fuel, false).isEmpty());
+
+        NBTTagCompound saved = source.writeToNBT(new NBTTagCompound());
+        TileEntityGenerator restored = new TileEntityGenerator();
+        restored.readFromNBT(saved);
+
+        assertEquals(0, restored.getGeneratorType());
+        assertEquals(12345.5D, restored.getEnergy(), 0.001D);
+        ItemStack loadedFuel = restored.getInventory().getStackInSlot(0);
+        assertEquals(Items.COAL, loadedFuel.getItem());
+        assertEquals(4, loadedFuel.getCount());
+        assertEquals(1, loadedFuel.getMetadata());
+        assertEquals("generator-fuel", loadedFuel.getTagCompound().getString("Marker"));
+    }
+
+    @Test
+    public void industrialMachinePreservesFourPhysicalSlotsAndTankThroughNbt() throws Exception {
+        TileEntityIndustrialMachine source = new TileEntityIndustrialMachine();
+        source.setInventorySlotContents(3, new ItemStack(Items.DIAMOND, 2));
+        FluidTank sourceTank = industrialTank(source);
+        assertEquals(2500, sourceTank.fill(new FluidStack(FluidRegistry.WATER, 2500), true));
+
+        NBTTagCompound saved = source.writeToNBT(new NBTTagCompound());
+        TileEntityIndustrialMachine restored = new TileEntityIndustrialMachine();
+        restored.readFromNBT(saved);
+
+        assertEquals(2, restored.getSizeInventory());
+        assertEquals(Items.DIAMOND, restored.getStackInSlot(3).getItem());
+        assertEquals(2, restored.getStackInSlot(3).getCount());
+        assertEquals(2500, industrialTank(restored).getFluidAmount());
+    }
+
+    @Test
+    public void fluidTankCallbackRunsForCommittedChangesNotSimulations() {
+        final int[] changes = {0};
+        DirtyFluidTank tank = new DirtyFluidTank(5000, new Runnable() {
+            @Override public void run() { changes[0]++; }
+        });
+        FluidStack water = new FluidStack(FluidRegistry.WATER, 5000);
+
+        assertEquals(5000, tank.fill(water, false));
+        assertEquals(0, changes[0]);
+        int beforeFill = changes[0];
+        assertEquals(5000, tank.fill(water, true));
+        assertTrue(changes[0] > beforeFill);
+        assertEquals(5000, tank.getFluidAmount());
+        int beforeSimulatedDrain = changes[0];
+        assertEquals(1000, tank.drain(1000, false).amount);
+        assertEquals(beforeSimulatedDrain, changes[0]);
+        int beforeDrain = changes[0];
+        assertEquals(1000, tank.drain(1000, true).amount);
+        assertTrue(changes[0] > beforeDrain);
+    }
+
+    @Test
+    public void blockFluidCapabilityPreservesContentsThroughTileNbt() {
+        TileEntityAethericFluidTank source = new TileEntityAethericFluidTank();
+        IFluidHandler sourceHandler = source.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, null);
+        assertNotNull(sourceHandler);
+        assertEquals(3000, sourceHandler.fill(new FluidStack(FluidRegistry.WATER, 3000), true));
+
+        NBTTagCompound saved = source.writeToNBT(new NBTTagCompound());
+        TileEntityAethericFluidTank restored = new TileEntityAethericFluidTank();
+        restored.readFromNBT(saved);
+        IFluidHandler restoredHandler = restored.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, null);
+        FluidStack drained = restoredHandler.drain(3000, true);
+
+        assertNotNull(drained);
+        assertEquals(FluidRegistry.WATER, drained.getFluid());
+        assertEquals(3000, drained.amount);
+    }
+
+    private static FluidTank industrialTank(TileEntityIndustrialMachine machine) throws Exception {
+        Field field = TileEntityIndustrialMachine.class.getDeclaredField("fluidTank");
+        field.setAccessible(true);
+        return (FluidTank) field.get(machine);
+    }
+
+    public static class InventoryPersistenceProbe extends TileEntityInventoryBase {
+        public InventoryPersistenceProbe() {
+            super(4);
+        }
     }
 }

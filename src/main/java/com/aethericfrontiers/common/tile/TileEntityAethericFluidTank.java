@@ -9,7 +9,7 @@ import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 
 public final class TileEntityAethericFluidTank extends TileEntity {
-    private FluidTank tank = new FluidTank(256000) {
+    private final FluidTank tank = new DirtyFluidTank(256000, this::markDirty) {
         @Override public int getCapacity() {
             if (world == null || pos == null) return 256000;
             BlockFluidTank.Tier tier = world.getBlockState(pos).getValue(BlockFluidTank.TIER);

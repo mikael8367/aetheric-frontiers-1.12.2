@@ -43,7 +43,7 @@ public final class TileEntityIndustrialMachine extends TileEntityInventoryBase i
     private static final int TANK_CAPACITY = 8000;
 
     private final MachineEnergyStorage energy = new MachineEnergyStorage();
-    private final FluidTank fluidTank = new FluidTank(TANK_CAPACITY);
+    private final FluidTank fluidTank = new DirtyFluidTank(TANK_CAPACITY, this::markDirty);
     private int progress;
     private int syncedEnergyLow;
     private int syncedEnergyHigh;
